@@ -1,0 +1,320 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>비천검무 (Sky Blade Shooter) 개인정보처리방침 · Privacy Policy</title>
+<meta name="description" content="《비천검무 (Sky Blade Shooter)》 개인정보처리방침 — 한국어 및 English">
+<style>
+  :root{
+    --bg:#0c0913; --panel:#15101f; --panel2:#1b1429; --line:rgba(232,194,104,.22);
+    --gold:#e8c268; --gold-d:#b99042; --paper:#f2ecdc; --muted:#a79db3; --accent:#e2503c;
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{
+    margin:0; background:var(--bg); color:var(--paper);
+    font-family:"Pretendard","Noto Sans KR","Apple SD Gothic Neo","Malgun Gothic",system-ui,-apple-system,"Segoe UI",sans-serif;
+    font-size:16px; line-height:1.75; word-break:keep-all; overflow-wrap:anywhere;
+  }
+  a{color:var(--gold)}
+  a:hover{color:#ffe6a8}
+  .wrap{max-width:860px; margin:0 auto; padding:0 20px 72px}
+  header.top{
+    background:
+      radial-gradient(900px 380px at 82% -30%, rgba(226,80,60,.30), transparent 62%),
+      radial-gradient(700px 340px at 8% -40%, rgba(121,94,255,.26), transparent 60%),
+      linear-gradient(180deg,#151022,#0c0913);
+    border-bottom:1px solid var(--line);
+    padding:44px 20px 34px;
+  }
+  header.top .inner{max-width:820px; margin:0 auto}
+  .crumb{font-size:12.5px; letter-spacing:.14em; color:var(--gold-d); text-transform:uppercase; margin:0 0 10px}
+  h1{font-size:clamp(26px,5vw,38px); line-height:1.25; margin:0 0 8px; letter-spacing:-.01em}
+  h1 small{display:block; font-size:.5em; color:var(--gold); letter-spacing:.08em; font-weight:600; margin-top:6px}
+  .meta{margin:16px 0 0; display:flex; flex-wrap:wrap; gap:8px}
+  .chip{display:inline-flex; align-items:center; gap:6px; padding:5px 12px; border-radius:999px;
+    border:1px solid var(--line); background:rgba(255,255,255,.04); font-size:13px; color:var(--muted)}
+  .chip b{color:var(--paper); font-weight:600}
+  nav.toc{margin:26px auto 0; max-width:820px}
+  nav.toc ol{list-style:none; margin:0; padding:0; display:flex; flex-wrap:wrap; gap:8px}
+  nav.toc a{display:inline-block; padding:6px 12px; border-radius:8px; border:1px solid var(--line);
+    background:rgba(255,255,255,.03); color:var(--paper); text-decoration:none; font-size:13.5px}
+  nav.toc a:hover{border-color:var(--gold); color:var(--gold)}
+  .langtabs{display:flex; gap:8px; margin:26px 0 0; max-width:820px}
+  .langtabs a{padding:8px 16px; border-radius:10px; text-decoration:none; border:1px solid var(--line);
+    background:var(--panel); font-weight:600; font-size:14px}
+  .langtabs a:hover{border-color:var(--gold)}
+  main{padding-top:26px}
+  section.lang{padding-top:8px}
+  section.lang + section.lang{margin-top:34px; padding-top:30px; border-top:1px dashed var(--line)}
+  h2{font-size:24px; margin:34px 0 10px; color:var(--gold); letter-spacing:.01em; scroll-margin-top:14px}
+  h3{font-size:17.5px; margin:26px 0 8px; color:var(--paper)}
+  h3 .num{color:var(--gold-d); font-variant-numeric:tabular-nums; margin-right:8px}
+  p{margin:8px 0}
+  ul,ol{margin:8px 0; padding-left:22px}
+  li{margin:5px 0}
+  .lead{font-size:16.5px; color:var(--paper)}
+  .muted{color:var(--muted)}
+  .small{font-size:13.5px}
+  .card{background:var(--panel); border:1px solid var(--line); border-radius:14px; padding:16px 18px; margin:14px 0}
+  .card.hl{background:linear-gradient(160deg, rgba(232,194,104,.10), rgba(232,194,104,.02)); }
+  table{width:100%; border-collapse:collapse; margin:12px 0; font-size:14.5px; background:var(--panel2);
+    border:1px solid var(--line); border-radius:12px; overflow:hidden; display:block; overflow-x:auto}
+  table thead{display:table; width:100%; table-layout:fixed}
+  table tbody{display:table; width:100%; table-layout:fixed}
+  th,td{padding:10px 12px; text-align:left; vertical-align:top; border-bottom:1px solid rgba(255,255,255,.07)}
+  th{background:rgba(232,194,104,.10); color:var(--gold); font-weight:600; font-size:13.5px}
+  tr:last-child td{border-bottom:none}
+  code{background:rgba(255,255,255,.08); padding:1px 6px; border-radius:6px; font-size:13.5px;
+    font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+  .info-grid{display:grid; grid-template-columns:repeat(auto-fit,minmax(220px,1fr)); gap:10px; margin:16px 0 0}
+  .info-grid div{background:var(--panel); border:1px solid var(--line); border-radius:10px; padding:9px 12px; font-size:13.5px}
+  .info-grid b{display:block; color:var(--gold-d); font-size:11.5px; letter-spacing:.08em; font-weight:600; margin-bottom:2px}
+  footer{margin-top:44px; padding-top:20px; border-top:1px solid var(--line); color:var(--muted); font-size:13.5px}
+  .top-link{position:fixed; right:16px; bottom:16px; padding:9px 13px; border-radius:999px; background:var(--panel2);
+    border:1px solid var(--line); color:var(--gold); text-decoration:none; font-size:13px; box-shadow:0 6px 18px rgba(0,0,0,.45)}
+  @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+<header class="top" id="top">
+  <div class="inner">
+    <p class="crumb">Sky Blade Shooter · Privacy Policy</p>
+    <h1>비천검무 개인정보처리방침<small>Sky Blade Shooter — Privacy Policy</small></h1>
+    <div class="meta">
+      <span class="chip">앱 <b>비천검무 (Sky Blade Shooter)</b></span>
+      <span class="chip">패키지 <b>com.pilgoo.skybladeshooter</b></span>
+      <span class="chip">시행일 <b>2026년 12월 20일</b></span>
+      <span class="chip">문의 <b>pilgoo86@gmail.com</b></span>
+    </div>
+  </div>
+  <nav class="toc" aria-label="목차">
+    <ol>
+      <li><a href="#ko">한국어</a></li>
+      <li><a href="#en">English</a></li>
+      <li><a href="#ko-1">1. 수집·이용 항목</a></li>
+      <li><a href="#ko-2">2. 2P 협동 통신</a></li>
+      <li><a href="#ko-3">3. 기기 내부 저장</a></li>
+      <li><a href="#ko-4">4. 권한</a></li>
+      <li><a href="#ko-5">5. 아동</a></li>
+      <li><a href="#ko-6">6. 보관·삭제</a></li>
+      <li><a href="#ko-7">7. 제3자</a></li>
+      <li><a href="#ko-8">8. 이용자 선택</a></li>
+      <li><a href="#ko-9">9. 변경·문의</a></li>
+    </ol>
+  </nav>
+</header>
+
+<main class="wrap">
+
+  <!-- ═════════════════════ 한국어 ═════════════════════ -->
+  <section class="lang" id="ko" lang="ko">
+    <h2 id="ko-top">개인정보처리방침 (한국어)</h2>
+
+    <div class="info-grid">
+      <div><b>앱 이름</b>비천검무 (Sky Blade Shooter)</div>
+      <div><b>패키지명</b>com.pilgoo.skybladeshooter</div>
+      <div><b>개발자</b>비천검무 개발자 (pilgoo86)</div>
+      <div><b>개발자 이메일</b><a href="mailto:pilgoo86@gmail.com">pilgoo86@gmail.com</a></div>
+      <div><b>시행일</b>2026년 12월 20일</div>
+      <div><b>버전</b>1.0</div>
+    </div>
+
+    <div class="card hl" style="margin-top:18px">
+      <p class="lead" style="margin:0"><b>한 줄 요약 —</b> 《비천검무》는 <b>회원가입·로그인이 없는 오프라인 아케이드 슈팅 게임</b>입니다. 개발자는 이용자의 이름·이메일·전화번호 등 개인을 식별하는 정보를 수집하거나 자체 서버에 저장하지 않습니다. 게임 기록은 이용자 기기 안에만 저장되며, 아래 1·2항의 <b>Google AdMob 보상형 광고</b>와 <b>2P 협동 연결</b> 기능에서만 제3자 서비스가 관여합니다.</p>
+    </div>
+
+    <h3 id="ko-1"><span class="num">1.</span>수집·이용하는 정보</h3>
+    <p>앱 자체는 개인정보를 수집하지 않습니다. 다만 앱에 포함된 외부 서비스가 아래와 같은 정보를 처리할 수 있습니다.</p>
+
+    <p style="margin:16px 0 4px"><b>가. Google AdMob 보상형 광고</b> — 이용자가 <b>직접 선택해 시청하는 보상형 광고</b>(이어하기 횟수 추가, 출석 보상 2배 등)에 한해 Google AdMob SDK가 동작합니다. 광고를 보지 않아도 게임의 기본 기능은 모두 이용할 수 있습니다.</p>
+    <table>
+      <thead><tr><th style="width:30%">항목</th><th>내용</th></tr></thead>
+      <tbody>
+        <tr><td>처리 주체</td><td>Google LLC 및 Google AdMob (광고 게재 사업자)</td></tr>
+        <tr><td>수집될 수 있는 정보</td><td>광고 ID(Android Advertising ID, AAID), 기기 정보(기기 모델, 운영체제 버전, 언어·국가 설정, IP 주소, 네트워크 상태), 광고 상호작용 정보(광고 노출·클릭·시청 완료 여부 등), IP 기반의 대략적인 위치</td></tr>
+        <tr><td>이용 목적</td><td>보상형 광고 게재 및 보상 지급 확인, 광고 성과 측정, 부정 이용 방지, Google의 정책에 따른 맞춤형 광고 제공</td></tr>
+        <tr><td>관련 정책</td><td>Google 개인정보처리방침 <a href="https://policies.google.com/privacy?hl=ko" target="_blank" rel="noopener">policies.google.com/privacy</a> · Google이 파트너 앱의 정보를 사용하는 방법 <a href="https://policies.google.com/technologies/partner-sites?hl=ko" target="_blank" rel="noopener">policies.google.com/technologies/partner-sites</a> · 광고 설정 <a href="https://adssettings.google.com" target="_blank" rel="noopener">adssettings.google.com</a></td></tr>
+      </tbody>
+    </table>
+
+    <h3 id="ko-2"><span class="num">2.</span>2P 협동 통신 (4자리 방 코드)</h3>
+    <p>2P 협동은 두 명의 이용자가 <b>4자리 방 번호</b>로 연결되는 선택 기능입니다. 연결 과정에서 아래 정보가 <b>진행 중인 세션 동안에만</b> 일시적으로 오갑니다.</p>
+    <ul>
+      <li><b>연결 신호</b> — 방 번호(4자리)와 임시 세션 토큰, WebRTC 연결 신호(Offer/Answer/ICE 후보). 공개 MQTT-over-WSS 브로커인 <code>broker.emqx.io</code>(주) / <code>broker.hivemq.com</code>(예비)의 주제 <code>skyblade/coop/v4/{방 번호}</code>를 통해 교환됩니다.</li>
+      <li><b>P2P 연결</b> — 연결이 맺어지면 WebRTC DataChannel로 두 기기가 <b>직접</b> 통신합니다. 이때 공인 주소 확인을 위해 Google STUN 서버(<code>stun.l.google.com:19302</code>, <code>stun1.l.google.com:19302</code>)를 사용합니다.</li>
+      <li><b>자동 릴레이</b> — 4초 안에 P2P 연결이 되지 않으면 같은 WSS 브로커 연결을 통해 게임 입력과 상태를 임시 중계합니다.</li>
+      <li><b>게임 상태</b> — 선택한 무사, 위치, 사격·차지 입력, 점수, 적·탄막 상태 스냅샷 등 게임 진행에 필요한 최소한의 정보.</li>
+    </ul>
+    <div class="card">
+      <p style="margin:0"><b>저장하지 않는 것 —</b> 닉네임·채팅·연락처·개인 식별 정보는 주고받지 않으며, 브로커와 개발자의 서버는 <b>채팅·개인정보·게임 기록을 영구 저장하지 않습니다</b>. 방 번호는 매 세션마다 무작위로 만들어지는 4자리 숫자로 개인과 연결되지 않으며, 연결을 끊거나 방을 닫으면 통신이 중단됩니다. 다만 공개 브로커(EMQX, HiveMQ)와 Google STUN은 제3자가 운영하는 서비스이므로 전송 과정에서 해당 사업자의 정책이 적용될 수 있습니다. 2P 협동은 인터넷 연결이 필요하며, 사용하지 않아도 혼자 플레이에는 아무 영향이 없습니다.</p>
+    </div>
+
+    <h3 id="ko-3"><span class="num">3.</span>기기 내부에만 저장되는 게임 데이터</h3>
+    <p>다음 데이터는 <b>이용자 기기 내부 저장소(LocalStorage)에만</b> 저장되며 외부로 전송되지 않습니다. 개발자는 이 데이터를 볼 수 없습니다.</p>
+    <ul>
+      <li>엽전(게임 재화) 및 스킨 보유·장착 현황</li>
+      <li>최고 기록, 무한 모드 기록, 명예의 전당(이용자가 직접 입력한 A–Z / 0–9 이니셜)</li>
+      <li>출석·연속 출석 일수 및 보상 수령 내역</li>
+      <li>설정(난이도, 음량, 효과음, 화면 배율 등)</li>
+    </ul>
+    <p class="small muted">앱 정보 삭제(설정 &gt; 앱 &gt; 저장공간 지우기) 또는 앱 삭제 시 위 데이터는 함께 삭제됩니다.</p>
+
+    <h3 id="ko-4"><span class="num">4.</span>앱이 요구하는 권한</h3>
+    <ul>
+      <li>인터넷(<code>INTERNET</code>) — AdMob 광고 로드 및 2P 협동 연결에만 사용</li>
+      <li>네트워크 상태 확인(<code>ACCESS_NETWORK_STATE</code>) — 광고 로드 및 2P 연결 가능 여부 확인</li>
+    </ul>
+    <p>여기에 더해, 앱에 포함된 <b>Google AdMob SDK</b>가 광고 제공을 위해 다음 권한을 함께 선언합니다: 광고 ID 접근(<code>com.google.android.gms.permission.AD_ID</code>), 광고 서비스(<code>ACCESS_ADSERVICES_AD_ID</code> · <code>ACCESS_ADSERVICES_ATTRIBUTION</code> · <code>ACCESS_ADSERVICES_TOPICS</code>), <code>WAKE_LOCK</code>, <code>FOREGROUND_SERVICE</code>. 이 권한들은 광고 로드·표시를 위해서만 쓰이며 게임 코드가 직접 사용하지는 않습니다.</p>
+    <p>카메라·마이크·위치·연락처·사진·문자 등 다른 권한은 요청하지 않습니다.</p>
+
+    <h3 id="ko-5"><span class="num">5.</span>수집하지 않는 정보</h3>
+    <p>이름, 이메일 주소, 전화번호, 연락처, 주소·위치, 사진, 음성, 생체 정보, 건강 정보, 계정 비밀번호 등을 수집하지 않습니다. 별도의 분석(애널리틱스) SDK를 포함하지 않습니다.</p>
+
+    <h3 id="ko-6"><span class="num">6.</span>아동의 개인정보</h3>
+    <p>《비천검무》는 <b>만 13세 미만 아동을 대상으로 하지 않습니다</b>. 13세 미만 아동의 개인정보를 고의로 수집하지 않으며, 아동이 개인정보를 제공하였다는 사실을 알게 되면 지체 없이 삭제합니다. 보호자가 관련 내용을 알리려면 <a href="mailto:pilgoo86@gmail.com">pilgoo86@gmail.com</a>으로 연락해 주세요.</p>
+
+    <h3 id="ko-7"><span class="num">7.</span>보관 기간과 삭제</h3>
+    <ul>
+      <li>개발자는 개인정보를 보관하는 자체 서버나 계정 시스템을 운영하지 않습니다.</li>
+      <li>기기 내부 게임 데이터는 앱 내 초기화 기능 또는 앱 데이터 삭제·앱 삭제로 언제든 삭제할 수 있습니다.</li>
+      <li>광고 관련 정보의 보관·삭제는 Google의 개인정보처리방침을 따릅니다.</li>
+      <li>2P 협동 통신 내용은 세션 동안에만 전달되며 서버에 보관되지 않습니다.</li>
+    </ul>
+
+    <h3 id="ko-8"><span class="num">8.</span>제3자 서비스 목록</h3>
+    <table>
+      <thead><tr><th style="width:26%">서비스</th><th style="width:22%">제공자</th><th>역할</th></tr></thead>
+      <tbody>
+        <tr><td>Google AdMob</td><td>Google LLC</td><td>보상형 광고 게재·측정 (<a href="https://policies.google.com/privacy?hl=ko" target="_blank" rel="noopener">개인정보처리방침</a>)</td></tr>
+        <tr><td>broker.emqx.io</td><td>EMQX</td><td>2P 협동 연결 신호 중계용 공개 MQTT-over-WSS 브로커 (주)</td></tr>
+        <tr><td>broker.hivemq.com</td><td>HiveMQ</td><td>2P 협동 연결 신호 중계용 공개 MQTT-over-WSS 브로커 (예비)</td></tr>
+        <tr><td>stun.l.google.com / stun1.l.google.com</td><td>Google LLC</td><td>2P P2P 연결 시 공인 주소 확인</td></tr>
+      </tbody>
+    </table>
+
+    <h3 id="ko-9"><span class="num">9.</span>이용자의 선택과 권리</h3>
+    <ul>
+      <li><b>맞춤형 광고 해제·광고 ID 재설정</b> — Android 설정 &gt; 개인정보 보호 &gt; 광고, 또는 <a href="https://adssettings.google.com" target="_blank" rel="noopener">Google 광고 설정</a>에서 언제든 변경할 수 있습니다.</li>
+      <li><b>광고 시청 거부</b> — 광고는 선택 사항이며, 시청하지 않아도 게임 이용에 문제가 없습니다.</li>
+      <li><b>2P 협동 미사용</b> — 2P 협동을 사용하지 않으면 어떤 네트워크 통신도 발생하지 않습니다(광고 제외).</li>
+      <li><b>저장 데이터 삭제</b> — 앱 데이터 삭제 또는 앱 삭제로 기기 내 데이터를 모두 삭제할 수 있습니다.</li>
+    </ul>
+
+    <h3 id="ko-10"><span class="num">10.</span>방침의 변경</h3>
+    <p>이 개인정보처리방침은 앱 기능이나 관련 법령·서비스 변경에 따라 개정될 수 있습니다. 중요한 변경이 있는 경우 본 페이지에 변경 내용과 시행일을 게시하며, 페이지 상단의 시행일을 갱신합니다.</p>
+
+    <h3 id="ko-11"><span class="num">11.</span>문의처</h3>
+    <p>개인정보 처리에 관한 문의는 <a href="mailto:pilgoo86@gmail.com">pilgoo86@gmail.com</a>으로 보내 주세요. 확인 후 7일 이내에 답변드립니다.</p>
+  </section>
+
+  <!-- ═════════════════════ ENGLISH ═════════════════════ -->
+  <section class="lang" id="en" lang="en">
+    <h2 id="en-top">Privacy Policy (English)</h2>
+
+    <div class="info-grid">
+      <div><b>App</b>Sky Blade Shooter (비천검무)</div>
+      <div><b>Package</b>com.pilgoo.skybladeshooter</div>
+      <div><b>Developer</b>Sky Blade Shooter developer (pilgoo86)</div>
+      <div><b>Contact</b><a href="mailto:pilgoo86@gmail.com">pilgoo86@gmail.com</a></div>
+      <div><b>Effective date</b>December 20, 2026</div>
+      <div><b>Version</b>1.0</div>
+    </div>
+
+    <div class="card hl" style="margin-top:18px">
+      <p class="lead" style="margin:0"><b>In short —</b> Sky Blade Shooter is an <b>offline arcade shooting game with no account or sign-in</b>. The developer does not collect or store on any server any personally identifying information such as your name, email address or phone number. Game progress stays on your device only. Third-party services are involved only in the <b>Google AdMob rewarded ads</b> and the <b>2-player co-op connection</b> described in Sections 1 and 2 below.</p>
+    </div>
+
+    <h3 id="en-1"><span class="num">1.</span>Information Collected and Used</h3>
+    <p>The app itself does not collect personal information. The external services embedded in the app may process the following.</p>
+
+    <p style="margin:16px 0 4px"><b>A. Google AdMob rewarded ads</b> — the Google AdMob SDK is used only for <b>optional rewarded ads that you choose to watch</b> (for example, extra continue chances or doubling an attendance reward). All core features of the game work without watching any ad.</p>
+    <table>
+      <thead><tr><th style="width:30%">Item</th><th>Details</th></tr></thead>
+      <tbody>
+        <tr><td>Provider</td><td>Google LLC / Google AdMob (advertising provider)</td></tr>
+        <tr><td>Data that may be collected</td><td>Advertising ID (Android Advertising ID, AAID), device information (device model, OS version, language/country settings, IP address, network state), ad interaction data (impressions, clicks, completion of a rewarded ad), approximate location derived from IP address</td></tr>
+        <tr><td>Purpose</td><td>Delivering rewarded ads and verifying reward eligibility, measuring ad performance, fraud prevention, and personalized advertising in accordance with Google's policies</td></tr>
+        <tr><td>Policies</td><td>Google Privacy Policy <a href="https://policies.google.com/privacy" target="_blank" rel="noopener">policies.google.com/privacy</a> · How Google uses information from sites or apps that use its services <a href="https://policies.google.com/technologies/partner-sites" target="_blank" rel="noopener">policies.google.com/technologies/partner-sites</a> · Ad settings <a href="https://adssettings.google.com" target="_blank" rel="noopener">adssettings.google.com</a></td></tr>
+      </tbody>
+    </table>
+
+    <h3 id="en-2"><span class="num">2.</span>2-Player Co-op Communication (4-Digit Room Code)</h3>
+    <p>2-player co-op is an optional feature that connects two players with a <b>4-digit room code</b>. The information below is exchanged <b>only temporarily while a session is in progress</b>.</p>
+    <ul>
+      <li><b>Signaling</b> — the 4-digit room code, a temporary session token, and WebRTC signaling messages (Offer / Answer / ICE candidates). These are exchanged over the topic <code>skyblade/coop/v4/{room code}</code> on the public MQTT-over-WSS brokers <code>broker.emqx.io</code> (primary) and <code>broker.hivemq.com</code> (backup).</li>
+      <li><b>Peer-to-peer connection</b> — once connected, the two devices communicate <b>directly</b> over a WebRTC DataChannel. Google STUN servers (<code>stun.l.google.com:19302</code>, <code>stun1.l.google.com:19302</code>) are used to discover public addresses.</li>
+      <li><b>Automatic relay</b> — if a P2P connection is not established within 4 seconds, game input and state are relayed temporarily through the same WSS broker connection.</li>
+      <li><b>Game state</b> — the minimum needed to play together: chosen hero, position, fire/charge input, score, and enemy and bullet state snapshots.</li>
+    </ul>
+    <div class="card">
+      <p style="margin:0"><b>What we do not store —</b> No nicknames, chat, contacts or personally identifying information are exchanged, and the brokers and the developer's servers <b>do not permanently store any chat, personal information or game records</b>. The room code is a random 4-digit number generated per session and is not linked to any person; communication stops when you disconnect or close the room. Note that the public brokers (EMQX, HiveMQ) and Google STUN are third-party services, so their own policies may apply in transit. Co-op requires an internet connection and does not affect single-player play in any way.</p>
+    </div>
+
+    <h3 id="en-3"><span class="num">3.</span>Game Data Stored Only on Your Device</h3>
+    <p>The following data is stored <b>only in your device's local storage (LocalStorage)</b> and is never transmitted. The developer cannot see it.</p>
+    <ul>
+      <li>Coins (in-game currency) and owned/equipped skins</li>
+      <li>Best scores, endless-mode records, and the Hall of Fame (A–Z / 0–9 initials that you enter yourself)</li>
+      <li>Attendance streak and reward history</li>
+      <li>Settings (difficulty, volume, sound effects, display scale, etc.)</li>
+    </ul>
+    <p class="small muted">Clearing the app's storage (Settings &gt; Apps &gt; Storage &gt; Clear data) or uninstalling the app removes this data.</p>
+
+    <h3 id="en-4"><span class="num">4.</span>Permissions</h3>
+    <ul>
+      <li>Internet (<code>INTERNET</code>) — used only to load AdMob ads and to connect 2-player co-op</li>
+      <li>Network state (<code>ACCESS_NETWORK_STATE</code>) — used to check whether ads can load and whether co-op can connect</li>
+    </ul>
+    <p>In addition, the <b>Google AdMob SDK</b> bundled in the app declares the following permissions for ad serving: access to the advertising ID (<code>com.google.android.gms.permission.AD_ID</code>), ad services (<code>ACCESS_ADSERVICES_AD_ID</code> · <code>ACCESS_ADSERVICES_ATTRIBUTION</code> · <code>ACCESS_ADSERVICES_TOPICS</code>), <code>WAKE_LOCK</code>, and <code>FOREGROUND_SERVICE</code>. These permissions are used only for loading and showing ads; the game code does not use them directly.</p>
+    <p>No other permissions (camera, microphone, location, contacts, photos, SMS, etc.) are requested.</p>
+
+    <h3 id="en-5"><span class="num">5.</span>Information We Do Not Collect</h3>
+    <p>We do not collect your name, email address, phone number, contacts, address or location, photos, voice, biometric data, health data, or account passwords. The app contains no separate analytics SDK.</p>
+
+    <h3 id="en-6"><span class="num">6.</span>Children's Privacy</h3>
+    <p>Sky Blade Shooter is <b>not directed to children under 13</b>. We do not knowingly collect personal information from children under 13; if we learn that a child has provided personal information, we will delete it without delay. Parents or guardians may contact <a href="mailto:pilgoo86@gmail.com">pilgoo86@gmail.com</a>.</p>
+
+    <h3 id="en-7"><span class="num">7.</span>Retention and Deletion</h3>
+    <ul>
+      <li>The developer does not operate any server or account system that stores personal information.</li>
+      <li>On-device game data can be deleted at any time via the in-app reset, clearing app data, or uninstalling the app.</li>
+      <li>Advertising-related data is retained and deleted according to Google's Privacy Policy.</li>
+      <li>Co-op communications are relayed only for the duration of a session and are not stored on any server.</li>
+    </ul>
+
+    <h3 id="en-8"><span class="num">8.</span>Third-Party Services</h3>
+    <table>
+      <thead><tr><th style="width:26%">Service</th><th style="width:22%">Provider</th><th>Role</th></tr></thead>
+      <tbody>
+        <tr><td>Google AdMob</td><td>Google LLC</td><td>Rewarded ad delivery and measurement (<a href="https://policies.google.com/privacy" target="_blank" rel="noopener">Privacy Policy</a>)</td></tr>
+        <tr><td>broker.emqx.io</td><td>EMQX</td><td>Public MQTT-over-WSS broker relaying co-op signaling (primary)</td></tr>
+        <tr><td>broker.hivemq.com</td><td>HiveMQ</td><td>Public MQTT-over-WSS broker relaying co-op signaling (backup)</td></tr>
+        <tr><td>stun.l.google.com / stun1.l.google.com</td><td>Google LLC</td><td>Public address discovery for P2P co-op connections</td></tr>
+      </tbody>
+    </table>
+
+    <h3 id="en-9"><span class="num">9.</span>Your Choices and Rights</h3>
+    <ul>
+      <li><b>Opt out of personalized ads / reset your advertising ID</b> — Android Settings &gt; Privacy &gt; Ads, or <a href="https://adssettings.google.com" target="_blank" rel="noopener">Google Ad Settings</a>.</li>
+      <li><b>Decline ads</b> — watching ads is optional; the game is fully playable without them.</li>
+      <li><b>Do not use co-op</b> — if you never use 2-player co-op, no network communication occurs (other than ads).</li>
+      <li><b>Delete stored data</b> — clear app data or uninstall the app to remove all on-device data.</li>
+    </ul>
+
+    <h3 id="en-10"><span class="num">10.</span>Changes to This Policy</h3>
+    <p>This Privacy Policy may be updated as the app's features or applicable laws and services change. For material changes, we will post the changes and their effective date on this page and update the effective date above.</p>
+
+    <h3 id="en-11"><span class="num">11.</span>Contact</h3>
+    <p>For any questions about privacy, please email <a href="mailto:pilgoo86@gmail.com">pilgoo86@gmail.com</a>. We will respond within 7 days.</p>
+  </section>
+
+  <footer>
+    <p>© 2026 비천검무 (Sky Blade Shooter) · <a href="mailto:pilgoo86@gmail.com">pilgoo86@gmail.com</a> · 패키지 com.pilgoo.skybladeshooter · 시행일 2026-12-20</p>
+  </footer>
+</main>
+
+<a class="top-link" href="#top" onclick="window.scrollTo({top:0});return false;">▲ 위로 / Top</a>
+</body>
+</html>

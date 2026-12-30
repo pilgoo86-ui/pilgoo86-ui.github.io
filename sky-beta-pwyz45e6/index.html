@@ -3243,7 +3243,7 @@ const Snd = (() => {
   function prewarmNoise() {
     if (noiseWarmStarted || !ac) return;
     noiseWarmStarted = true;
-    const ds = [0.20, 0.26, 0.6, 0.8]; let i = 0;
+    const ds = [0.20, 0.26, 0.6, 0.8, 0.16]; let i = 0;   /* v4.0.32: 검기 베기 소리(0.16초) 버퍼도 미리 생성 */
     const step = () => { if (!ac || i >= ds.length) return; try { getNoiseBuf(ds[i]); } catch (e) { } i++; if (i < ds.length) setTimeout(step, 24); };
     setTimeout(step, 30);
   }
@@ -3273,6 +3273,8 @@ const Snd = (() => {
     /* v4.0.28 대쉬 — 짧은 "슉!" 바람 소리 + 쿨타임 완료 반짝임 (음소거 설정 존중) */
     dash() { noise(0.20, 0.42, 1450, 1.1); tone(620, 0.14, 'sine', 0.10, -420); },
     dashReady() { tone(880, 0.05, 'triangle', 0.10, 260); },
+    /* v4.0.32 대시 연동 검기 — 가벼운 베기 "쉭" 소리(음소거·볼륨 설정 존중, 노이즈 버퍼 재사용) */
+    slash() { noise(0.16, 0.34, 2600, 1.5); tone(1240, 0.11, 'triangle', 0.11, -700); },
     /* v4.0.29 그레이즈 틱 — 70ms 스로틀(최소 간격 이상일 때만 재생). 재생 여부를 반환 */
     graze() {
       const t = nowMs();
@@ -3432,6 +3434,7 @@ function mk(w, h) {
 const IMG = {};
 const NEED = [];
 for (let i = 1; i <= 10; i++) { NEED.push(`hero_${String(i).padStart(2, '0')}_a`, `hero_${String(i).padStart(2, '0')}_b`); }
+for (let i = 1; i <= 10; i++) { NEED.push(`slash_${String(i).padStart(2, '0')}`); } /* v4.0.32 대시 연동 10인 전용 검기 VFX(경량 WebP 10장 · 합계 ~99KB) */
 NEED.push('foes_atlas'); /* 챕터별 잡몹 20종 아틀라스 1장 */
 NEED.push('hero_bullets_atlas'); /* 무사 10인 전용 기본 탄환 아틀라스 1장(5열×2행) */
 NEED.push('skin_bullets_atlas'); /* 스킨 탄환 8종 + 적탄 4종 아틀라스 1장(4열×3행 · GitHub CC0 · CREDITS.md §35) */
@@ -3701,6 +3704,7 @@ const loadPromise = Promise.all(
   bakeHeroIcons(); /* v4.0.20: Life=무사 초상 얼굴 크롭 · Bomb=필살 버튼 아이콘 베이킹 */
   bakeBossArt(); /* v4.0.15: 입체 보스 스프라이트·2형태 아틀라스 오프스크린 베이킹 */
   bakeFoeAtlas(); /* v4.0.15: 잡몹 아틀라스 첫 등장 히치 제거(부팅 1회 캔버스 베이킹) */
+  bakeSlashSprites(); /* v4.0.32: 검기 VFX 10장 — 디코드 완료 캔버스로 1회 베이킹(첫 대시 히치 제거) */
 });
 /* 이펙트 아틀라스는 첫 출격 때 1회 오프스크린 캔버스로 굽는다(로비 첫 진입을 빠르게):
    WebP 이미지를 여러 스케일로 매 프레임 그리면 브라우저가 drawImage마다 decodeAndScale(수십 ms)을
@@ -5868,6 +5872,7 @@ function newPlayer() {
     down: false, reviveT: 0,
     dashT: 0, dashCd: 0, dashUx: 0, dashUy: 0, dashGhostN: 0, dashReadyFx: 0,   /* v4.0.28 대쉬 */
     dashHazT: 0, dashPassN: 0, dashSeq: 0, dashBuffT: 0, dashBuffFx: 0,   /* v4.0.29 공격형 대쉬(질풍 가속) */
+    slashT: 0, slashCd: 0, slashUx: 1, slashUy: 0, slashReadyFx: 0, slashHitN: 0, slashTotal: 0, slashUntil: 0, /* v4.0.32 대시 연동 10인 검기 */
   };
 }
 /* 반경 안의 적탄만 소거 — 부활 직후 주변을 비워 안전하게 일어서게 한다 */
@@ -5927,6 +5932,85 @@ const GRAZE_CHARGE_PER = 0.02, GRAZE_CHARGE_CAP_SEC = 0.08;   /* 그레이즈 �
 const MICRO_SHAKE_MAX = 4.5;       /* 미세 흔들림 상한(px) */
 const DashTap = { ptrs: new Set(), cur: null, last: null, multi: false, keyDir: null, keyT: 0 };
 
+/* ── v4.0.32 대시 연동 10인 전용 검기(탄막 베기) ─────────────────
+   · 원본 downloads/fx_slash_hero_01~10.png(1344×756 검정 바탕)에서 콘텐츠만 잘라
+     실제 인게임 크기(검기 높이 70.2du = 영웅 52du × 1.35, 중심 = 영웅 + 진행방향 20du)에 맞춘
+     경량 WebP 10장(sprites/slash_01~10.webp · 합계 ~99KB · 검정 바탕 + 'lighter' 가법 합성)을 1회 베이킹해 재사용
+   · 더블탭 대시가 발동하면 같은 입력으로 검기 발동 — 앞쪽 직사각(전방 120du · 반폭 46du) 안의
+     소형 일반 적탄(orb·rice·needle)만 소거하고 점수·소량 엽전으로 변환
+     (보스 대형탄 'big' · 시그니처 탄 'sig' · 레이저는 제외, 엽전 3발당 1개 · 1회 최대 6개)
+   · 쿨타임 2.8초(대시 3.5초보다 짧아 대시가 준비되면 항상 함께 발동) · 연출 0.26초 페이드 + 소폭 전진·확대
+   · 메타[i] = [웹P 가로px, 세로px, 표시 가로du, 표시 세로du, 콘텐츠 중심 Xdu, 콘텐츠 중심 Ydu] */
+const SLASH_CD = 2.8;
+const SLASH_TIME = 0.26;
+const SLASH_FWD_DU = 20;
+const SLASH_REACH_BACK = 10;
+const SLASH_REACH_FWD = 120;
+const SLASH_HALF_W = 46;
+const SLASH_SCORE_PER = 5;
+const SLASH_COIN_EVERY = 3;
+const SLASH_COIN_MAX = 6;
+const SLASH_GAUGE_R = 35;
+const SLASH_FX_OPT = { color: '#ffe7a9', sp: 78, life: .24, size: 2.8 };
+const SLASH_META = [null,
+  [403, 261, 126.208, 81.9, 63.104, 41.058],
+  [320, 273, 100.204, 85.546, 50.102, 42.773],
+  [326, 274, 102.047, 85.724, 51.023, 42.862],
+  [432, 266, 135.331, 83.314, 67.665, 42.484],
+  [328, 252, 102.64, 78.858, 51.32, 40.211],
+  [283, 267, 88.68, 83.64, 44.34, 41.82],
+  [382, 265, 119.856, 83.054, 59.928, 42.351],
+  [425, 276, 133.185, 86.576, 66.593, 43.116],
+  [274, 259, 85.872, 81.149, 42.936, 41.218],
+  [440, 265, 137.983, 83.054, 68.992, 43.01],
+];
+const SLASH_SPR = new Array(11).fill(null);   /* 부팅 시 1회 오프스크린 베이킹(디코드 완료 캔버스) */
+function bakeSlashSprites() {
+  for (let i = 1; i <= 10; i++) {
+    const im = IMG['slash_' + String(i).padStart(2, '0')];
+    const m = SLASH_META[i];
+    if (!im || !m || !im.naturalWidth) continue;
+    const c = document.createElement('canvas');
+    c.width = m[0]; c.height = m[1];
+    const x = c.getContext('2d');
+    x.imageSmoothingEnabled = true;
+    x.drawImage(im, 0, 0, m[0], m[1]);
+    SLASH_SPR[i] = c;
+  }
+}
+/* 검기 발동 — 대시 발동(tryDash)에서만 호출된다. force=true는 2P 방장이 참여자 대시를 대신 실행할 때 */
+function trySlash(P, ux, uy, force) {
+  if (!P || (!force && P.slashCd > 0)) return false;
+  P.slashT = SLASH_TIME; P.slashCd = SLASH_CD; P.slashReadyFx = 0;
+  P.slashUx = ux; P.slashUy = uy; P.slashUntil = G.time + SLASH_TIME;
+  let n = 0, sx = 0, sy = 0;
+  const arr = G.eb;
+  if (arr && arr.length) {
+    for (let i = 0; i < arr.length; i++) {
+      const b = arr[i];
+      if (b.dead || b.sig || b.kind === 'big') continue;   /* 보스 대형탄·시그니처 탄 제외(레이저는 G.lasers 별도) */
+      const dx = b.x - P.x, dy = b.y - P.y;
+      const along = dx * ux + dy * uy;
+      if (along < -SLASH_REACH_BACK || along > SLASH_REACH_FWD) continue;
+      const perp = dx * -uy + dy * ux;
+      if (perp < -SLASH_HALF_W || perp > SLASH_HALF_W) continue;
+      b.dead = true; n++; sx += b.x; sy += b.y;
+    }
+  }
+  P.slashHitN = n;
+  P.slashTotal = (P.slashTotal || 0) + n;
+  if (n > 0) {
+    addScore(n * SLASH_SCORE_PER);
+    const coins = Math.min(SLASH_COIN_MAX, Math.floor(n / SLASH_COIN_EVERY));
+    if (coins > 0) v4Earn(coins, 'slash');
+    addText(P.x, P.y - 48, '검기 베기 +' + n, charDef().color);
+    if (G.fx && G.fx.length < FX_CAP) addFx(sx / n, sy / n, Math.min(16, 4 + n), SLASH_FX_OPT);
+  }
+  if (G.stats) G.stats.slashHits = (G.stats.slashHits || 0) + n;
+  Snd.slash();
+  return true;
+}
+
 function resetDashInput() {
   DashTap.ptrs.clear(); DashTap.cur = null; DashTap.last = null; DashTap.multi = false;
   DashTap.keyDir = null; DashTap.keyT = 0;
@@ -5939,7 +6023,8 @@ function resetDashState(P, full) {
   if (P) {
     P.dashT = 0; P.dashUx = 0; P.dashUy = 0; P.dashGhostN = 0; P.dashReadyFx = 0;
     P.dashHazT = 0; P.dashPassN = 0; P.dashSeq = 0; P.dashBuffT = 0; P.dashBuffFx = 0;
-    if (full) P.dashCd = 0;
+    P.slashT = 0; P.slashUx = 0; P.slashUy = 0; P.slashReadyFx = 0; P.slashHitN = 0; P.slashUntil = 0; /* v4.0.32 검기 */
+    if (full) { P.dashCd = 0; P.slashCd = 0; }
   }
   if (G.dashGhosts && G.dashGhosts.length) recycleArr(G.dashGhosts, DASH_GHOST_POOL, DASH_GHOST_CAP);
   resetDashInput();
@@ -5983,6 +6068,7 @@ function tryDash(ux, uy) {
   P.dashHazT = DASH_INVULN; P.dashPassN = 0; P.dashSeq = ++DASH_SEQ;   /* v4.0.29: 무적 0.25초 동안만 적탄 통과 판정(무적 시간은 늘리지 않음) */
   spawnDashGhost(P, ux, uy);
   Snd.dash();
+  trySlash(P, ux, uy);   /* v4.0.32: 대시와 동시에 10인 전용 검기 발동(쿨타임 2.8초 · 적탄 소거) */
   if (window.COOP && COOP.onDash) COOP.onDash(P, ux, uy);
   return true;
 }
@@ -5993,6 +6079,13 @@ function tickPlayerDash(P, dt) {
   if (P.dashCd > 0) {
     P.dashCd -= dt;
     if (P.dashCd <= 0) { P.dashCd = 0; P.dashReadyFx = DASH_READY_FX; Snd.dashReady(); }   /* 완충: 1회 반짝임 후 숨김(부동소수점 잔여값에도 반드시 도달) */
+  }
+  /* v4.0.32 검기 타이머 — 연출 0.26초·쿨타임 2.8초 */
+  if (P.slashReadyFx > 0) P.slashReadyFx = Math.max(0, P.slashReadyFx - dt);
+  if (P.slashT > 0) P.slashT = (P.slashT > dt) ? P.slashT - dt : 0;
+  if (P.slashCd > 0) {
+    P.slashCd -= dt;
+    if (P.slashCd <= 0) { P.slashCd = 0; P.slashReadyFx = DASH_READY_FX; }
   }
   if (P.dashT > 0) {
     const t0 = DASH_TIME - P.dashT;
@@ -10826,6 +10919,7 @@ function render() {
     drawDashBuffAura(P); /* v4.0.29 질풍 가속 오라 — 지속 중에만, 캐시된 aura 2장 블릿 */
     v4DrawHero(P, blink); /* v4 기울기·잔상·피격 플래시·궁극기 모션 */
     drawDashGauge(P); /* v4.0.28 대쉬 쿨타임 — 얇은 arc, 쿨타임 중에만 보이고 완료 시 1회 반짝임 후 숨김 */
+    drawSlashFx(P); /* v4.0.32 대시 연동 10인 전용 검기 — 발동 0.26초 동안 1장 블릿 */
     drawGrazeRings(); /* v4.0.29 그레이즈 링 플래시(풀링 최대 6개) */
     /* 연습: 피격 판정 표시 — 밝은 원이 실제 판정(P.r), 옅은 원이 그레이즈 범위 */
     if (G.mode === 'practice' && G.practice && G.practice.showHitbox) {
@@ -11741,6 +11835,7 @@ window.SKY = {
   chargeNow() { G.charge = 1; G.charged = true; },
   chargeInfo() { return { charging: !!(G.p && G.p.charging), holds: G.p && G.p.chargeHolds ? { drag: !!G.p.chargeHolds.drag, key: !!G.p.chargeHolds.key } : null, charge: +G.charge.toFixed(4), full: G.charge >= 0.999, canRelease: G.charge >= 0.999 || G.charge >= CHARGE_FIRE_MIN, shots: G.stats.charges }; },
   dashInfo() { const P = G.p; return P ? { dashT: +(P.dashT || 0).toFixed(3), dashCd: +(P.dashCd || 0).toFixed(3), ux: +(P.dashUx || 0).toFixed(3), uy: +(P.dashUy || 0).toFixed(3), invuln: +(P.invuln || 0).toFixed(3), ghosts: G.dashGhosts ? G.dashGhosts.length : 0, ghostPool: DASH_GHOST_POOL.length, readyFx: +(P.dashReadyFx || 0).toFixed(3), buffT: +(P.dashBuffT || 0).toFixed(3), hazT: +(P.dashHazT || 0).toFixed(3), passN: P.dashPassN | 0, buffFx: +(P.dashBuffFx || 0).toFixed(3), rateMul: dashBuffMul(P), buffTriggers: (G.stats && G.stats.dashBuffs) || 0, buffTime: DASH_BUFF_TIME, buffRate: DASH_BUFF_RATE, buffLabel: dashBuffLabel(), x: +P.x.toFixed(2), y: +P.y.toFixed(2), bounds: { minX: 22, maxX: VW - 40, minY: PLAY.top + 22, maxY: VH - PLAY.bottom - 22 }, cdMax: DASH_CD, dist: DASH_DIST, time: DASH_TIME, iframe: DASH_INVULN, tapMin: DASH_DTAP_MIN_MS, tapMax: DASH_DTAP_MAX_MS, tapMoveMax: DASH_TAP_MOVE_PX, tapDurMax: DASH_TAP_MAX_MS, sameDot: DASH_SAME_DOT, last: DashTap.last ? { t: +DashTap.last.t.toFixed(1), x: +DashTap.last.x.toFixed(3), y: +DashTap.last.y.toFixed(3) } : null, ptrs: DashTap.ptrs.size, multi: DashTap.multi, keyDir: DashTap.keyDir, keyT: DashTap.keyT } : null; },
+  slashInfo() { const P = G.p || {}; return { hasP: !!G.p, slashT: +(P.slashT || 0).toFixed(3), slashCd: +(P.slashCd || 0).toFixed(3), ux: +(P.slashUx || 0).toFixed(3), uy: +(P.slashUy || 0).toFixed(3), hitN: P.slashHitN | 0, total: P.slashTotal | 0, readyFx: +(P.slashReadyFx || 0).toFixed(3), loaded: SLASH_SPR.slice(1).map(function (c) { return !!c; }), meta: SLASH_META.slice(1), chars: CHARS.map(function (c, i) { const im = IMG['slash_' + String(i + 1).padStart(2, '0')]; return { i: i, id: c.id, name: c.name, w: im ? im.naturalWidth : 0, h: im ? im.naturalHeight : 0, baked: !!SLASH_SPR[i + 1] }; }), cdMax: SLASH_CD, time: SLASH_TIME, fwd: SLASH_FWD_DU, reachFwd: SLASH_REACH_FWD, reachBack: SLASH_REACH_BACK, halfW: SLASH_HALF_W, scorePer: SLASH_SCORE_PER, coinEvery: SLASH_COIN_EVERY, coinMax: SLASH_COIN_MAX, statsHits: (G.stats && G.stats.slashHits) || 0 }; },
   grazeInfo() { return { graze: G.graze || 0, rings: G.grazeRings ? G.grazeRings.length : 0, ringPool: GRAZE_RING_POOL.length, ringCap: GRAZE_RING_MAX, fx: G.fx.length, charge: +G.charge.toFixed(4), chargeTok: +(G.grazeChargeTok || 0).toFixed(4), chargeGain: +(G.grazeChargeGain || 0).toFixed(4), chargePer: GRAZE_CHARGE_PER, chargeCap: GRAZE_CHARGE_CAP_SEC, snd: Snd.dbg() }; },
   shakeInfo() { return { shake: +(G.shake || 0).toFixed(3), micro: +(G.microShake || 0).toFixed(3), x: +(xfShakeX || 0).toFixed(4), y: +(xfShakeY || 0).toFixed(4), max: MICRO_SHAKE_MAX }; },
   soundInfo() { return { sfx: Snd.volumeInfo(), bgm: BGM.volumeInfo(), bgmVolSetting: bgmVolSetting(), sfxVolSetting: sfxVolSetting(), volDef: VOL_DEF }; },
@@ -13416,11 +13511,38 @@ function v4DrawHero(P, blink) {
   }
   xfReset(); setAlpha(1); setSmooth(false);
 }
-/* v4.0.28 대쉬 쿨타임 표시 — 캐릭터 주변의 아주 얇은 arc. 쿨타임 중에만 보이고 완료 순간 짧게 반짝인 뒤 사라진다 */
+/* v4.0.32 대시 연동 10인 전용 검기 VFX — P.slashT 남은 시간 기준 0.26초 페이드 + 소폭 전진·확대.
+   저장된 캔버스(SLASH_SPR) 1장을 'lighter'로 1회 그린다 — save/restore 1쌍, 프레임당 객체·문자열 생성 0, 필터·그림자 0 */
+function drawSlashFx(P, ci, kOverride) {
+  if (!P) return;
+  const idx = ((ci != null ? ci : (G.charIdx | 0)) | 0) + 1;
+  const im = SLASH_SPR[idx], m = SLASH_META[idx];
+  if (!im || !m) return;
+  let k = kOverride;
+  if (k == null) k = 1 - Math.max(0, Math.min(1, (P.slashT || 0) / SLASH_TIME));
+  if (!(k > 0 && k < 1)) return;
+  const a = Math.min(1, k * 7) * Math.pow(1 - k, 1.15);   /* 빠른 등장 → 부드러운 페이드아웃 */
+  if (a <= 0.004) return;
+  const e = 1 - (1 - k) * (1 - k);
+  const dist = SLASH_FWD_DU + 16 * e;      /* 영웅 + 진행방향 20du → 살짝 전진 */
+  const sc = 0.88 + 0.20 * e;              /* 소폭 확대 */
+  const tx = P.x + (P.slashUx || 0) * dist, ty = P.y + (P.slashUy || 0) * dist;
+  const ang = Math.atan2(P.slashUy || 0, P.slashUx || 0);
+  ctx.save();
+  setComp('lighter'); setAlpha(a); setSmooth(true);
+  xfAt(tx, ty, ang);
+  ctx.scale(sc, sc);
+  ctx.drawImage(im, -m[4], -m[5], m[2], m[3]);   /* 콘텐츠 중심을 (tx,ty)에 맞춤 */
+  ctx.restore();
+  setAlpha(1); setComp('source-over'); setSmooth(false); xfReset();
+}
+/* v4.0.28 대쉬 쿨타임 표시 — 캐릭터 주변의 아주 얇은 arc. 쿨타임 중에만 보이고 완료 순간 짧게 반짝인 뒤 사라진다
+   v4.0.32: 바깥쪽 얇은 호 하나를 더해 검기 쿨타임(2.8초 · 무사 속성색)을 같은 방식으로 표시 */
 function drawDashGauge(P) {
   if (!P) return;
   const cd = P.dashCd || 0, flash = P.dashReadyFx || 0;
-  if (cd <= 0 && flash <= 0) return;
+  const scd = P.slashCd || 0, sflash = P.slashReadyFx || 0;
+  if (cd <= 0 && flash <= 0 && scd <= 0 && sflash <= 0) return;
   const cx = P.x, cy = P.y + 4;
   xfReset(); setComp('source-over'); setSmooth(true); ctx.lineCap = 'round';
   if (cd > 0) {
@@ -13434,7 +13556,21 @@ function drawDashGauge(P) {
     setComp('lighter');
     setAlpha(0.78 * k); ctx.strokeStyle = '#d6f8ff'; ctx.lineWidth = 2.6; /* v4.0.29: rgba 문자열 생성 제거 */
     ctx.beginPath(); ctx.arc(cx, cy, 31 + (1 - k) * 6, -Math.PI / 2, -Math.PI / 2 + TAU); ctx.stroke();
-    setComp('source-over');
+    setComp('source-over'); setAlpha(1);
+  }
+  /* v4.0.32 검기 쿨타임 게이지(무사 속성색 · 바깥쪽 r=35) */
+  if (scd > 0) {
+    const sf = Math.max(0, Math.min(1, 1 - scd / SLASH_CD));
+    if (sf > 0.001) {
+      ctx.strokeStyle = charDef().color; ctx.lineWidth = 1.7;
+      ctx.beginPath(); ctx.arc(cx, cy, SLASH_GAUGE_R, -Math.PI / 2, -Math.PI / 2 + TAU * sf); ctx.stroke();
+    }
+  } else if (sflash > 0) {
+    const sk = sflash / DASH_READY_FX;
+    setComp('lighter'); setAlpha(0.6 * sk);
+    ctx.strokeStyle = charDef().color; ctx.lineWidth = 2.0;
+    ctx.beginPath(); ctx.arc(cx, cy, SLASH_GAUGE_R + (1 - sk) * 5, -Math.PI / 2, -Math.PI / 2 + TAU); ctx.stroke();
+    setComp('source-over'); setAlpha(1);
   }
   ctx.lineCap = 'butt';
   xfReset(); setSmooth(false); setAlpha(1);
@@ -13463,6 +13599,7 @@ function v4SelfTest() {
   ok('잔류 탄막 소거·사격 유예 헬퍼', typeof clearEnemyBullets === 'function' && typeof bulletGrace === 'function' && typeof clearResidualCombat === 'function');
   ok('v4.0.28 더블탭 대쉬 상수·헬퍼', DASH_DIST >= 130 && DASH_DIST <= 160 && DASH_TIME === 0.14 && DASH_INVULN === 0.25 && DASH_CD === 3.5 && DASH_GHOSTS === 4 && typeof tryDash === 'function' && typeof tickPlayerDash === 'function' && typeof resetDashState === 'function' && typeof drawDashGauge === 'function');
   ok('v4.0.29 공격형 대쉬·그레이즈·볼륨·장별 길이 헬퍼', DASH_BUFF_TIME === 2.0 && DASH_BUFF_RATE === 1.5 && typeof triggerDashBuff === 'function' && typeof tickDashBuff === 'function' && typeof onGraze === 'function' && typeof addMicroShake === 'function' && typeof fieldBossTime === 'function' && fieldBossTime(0) === 85 && fieldBossTime(9) === 125 && fieldBossTime(-1) === 85 && fieldBossTime(99) === 125 && fieldBossTime(NaN) === 85 && typeof Snd.setVolume === 'function' && typeof BGM.setVolume === 'function' && !!document.getElementById('vol-bgm') && !!document.getElementById('vol-sfx'));
+  ok('v4.0.32 대시 연동 10인 검기 상수·헬퍼', SLASH_CD === 2.8 && SLASH_TIME >= 0.22 && SLASH_TIME <= 0.28 && SLASH_META.length === 11 && SLASH_SPR.length === 11 && SLASH_SPR.slice(1).every(Boolean) && typeof trySlash === 'function' && typeof drawSlashFx === 'function' && typeof bakeSlashSprites === 'function' && typeof Snd.slash === 'function');
   const ebGenBefore = G.ebGen || 0;
   clearEnemyBullets();
   ok('탄이 없어도 소거 세대가 올라 지연 발사가 끊김', (G.ebGen || 0) === ebGenBefore + 1 && G.eb.length === 0);
@@ -15805,6 +15942,7 @@ function newRemotePlayer() {
     tx: 96, ty: VH * 0.5, hitT: 0, px: 96, py: VH * 0.5,
     down: false, reviveT: 0,
     dashHazT: 0, dashPassN: 0, dashSeq: 0, dashBuffT: 0, dashBuffFx: 0,   /* v4.0.29 공격형 대쉬 */
+    slashT: 0, slashCd: 0, slashUx: 1, slashUy: 0, slashUntil: 0, slashAt: 0,   /* v4.0.32 대시 연동 검기(동료 표시·방장 판정) */
   };
 }
 function beginCoopGame(params) {
@@ -16599,6 +16737,11 @@ C.drawRemote = function () {
     setAlpha(1);
   }
   setSmooth(false);
+  /* v4.0.32: 동료 검기 VFX — 원격 대시 이벤트로 받은 시각 기준 남은 시간 */
+  if (R.slashUntil && R.slashUntil > G.time && typeof drawSlashFx === 'function') {
+    drawSlashFx(R, C.remoteCharIdx, 1 - (R.slashUntil - G.time) / SLASH_TIME);
+    setSmooth(false);
+  }
   /* 1P/2P 이름표 */
   ctx.font = 'bold 10px Galmuri11, monospace';
   ctx.textAlign = 'center';
@@ -16871,6 +17014,8 @@ function remoteDashFx(m) {
   }
   var cap = (window.V5_FX_MUL || 1) <= 0.5 ? 8 : 18;
   while (C.remoteTrail.length > cap) C.remoteTrail.shift();
+  /* v4.0.32: 동료 대시 검기 VFX — 동료 무사(C.remoteCharIdx)의 전용 검기(표시 전용, G.time 기준) */
+  R.slashUntil = G.time + SLASH_TIME; R.slashUx = ux; R.slashUy = uy;
 }
 C.onDash = function (P, ux, uy) {
   if (!C.inGame || P !== G.p) return;
@@ -17008,7 +17153,11 @@ onCtl = function (m) {
       /* v4.0.28: 참여자 대쉬 — 방장 화면의 동료에게도 0.25초 무적과 잔상·소리를 동기화 */
       C.remote.invuln = Math.max(C.remote.invuln || 0, DASH_INVULN);
       C.remote.dashHazT = DASH_INVULN; C.remote.dashPassN = 0; C.remote.dashSeq = ++DASH_SEQ;   /* v4.0.29 참여자 공격형 대쉬 통과 창 */
+      /* v4.0.32: 참여자 대시 검기 — 방장이 가진 실제 적탄 집합에서 동료 앞쪽 소형탄을 소거(2.8초 쿨타임) */
+      var slashFired = false;
+      if (!(C.remote.slashAt > G.time)) { C.remote.slashAt = G.time + SLASH_CD; slashFired = trySlash(C.remote, isFinite(m.ux) ? m.ux : 1, isFinite(m.uy) ? m.uy : 0, true); }
       remoteDashFx(m);
+      if (!slashFired) C.remote.slashUntil = 0;   /* 검기 쿨타임 중이면 동료 검기 연출도 재발동하지 않는다 */
       sendCtl({ k: 'sfx', name: 'dash' });
     }
     paintHUD();

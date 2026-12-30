@@ -2191,6 +2191,15 @@ body.perf-low .lb-mist,body.perf-low .lb-grain{display:none}
 .coop-readyinfo{font-size:12.5px;line-height:1.75;color:#e9dfcb;text-align:center;
   background:rgba(79,214,176,.08);border:1px solid rgba(79,214,176,.3);border-radius:12px;padding:10px}
 @media (max-width:520px){.hud .chip.coop{font-size:8px;padding:3px 5px}}
+/* v4.0.33: 2P 방 코드 상시 표시 칩(탭하여 복사) · 게스트 단절 시 재접속 대기 배지 */
+.chip.coop-room{flex:none;pointer-events:auto;cursor:pointer;color:#eaf6ff;background:rgba(9,22,36,.80);border:1px solid rgba(121,184,255,.58);font-family:var(--f-pixel);font-size:9px;letter-spacing:.02em;padding:3px 8px;line-height:1.3;white-space:nowrap}
+.chip.coop-room:active{background:rgba(20,48,74,.92)}
+.chip.coop-room.warn{color:#fff3d6;border-color:rgba(255,196,110,.82);background:rgba(58,34,10,.84)}
+.hud .chip.coop-rejoin{align-self:center;margin-top:44px;pointer-events:auto;cursor:pointer;color:#1d1102;background:linear-gradient(180deg,#ffe6a4,var(--gold));border:1px solid #ffeec0;font-family:var(--f-pixel);font-weight:700;font-size:10px;padding:4px 12px;line-height:1.35;white-space:nowrap;box-shadow:0 0 12px -3px rgba(255,210,74,.85);animation:rejoinPulse 1.5s ease-in-out infinite}
+@keyframes rejoinPulse{0%,100%{opacity:1}50%{opacity:.7}}
+.coop-rejoin-btn{width:100%;margin-top:8px}
+.pause-rejoin{display:block;margin:10px auto 2px;padding:5px 13px;border-radius:99px;font-family:var(--f-pixel);font-weight:700;font-size:11px;line-height:1.4;color:#1d1102;background:linear-gradient(180deg,#ffe6a4,var(--gold));border:1px solid #ffeec0;box-shadow:0 0 12px -3px rgba(255,210,74,.85);cursor:pointer;pointer-events:auto;max-width:100%;animation:rejoinPulse 1.5s ease-in-out infinite}
+@media (max-width:520px){.hud .chip.coop-room{font-size:8.5px;padding:2px 6px}.hud .chip.coop-rejoin{font-size:9px;padding:3px 9px}}
 
 </style>
 </head>
@@ -2331,10 +2340,12 @@ body.perf-low .lb-mist,body.perf-low .lb-grain{display:none}
         <div class="hud-pod life-pod">
           <span class="pips hero-pips" id="hud-lives" aria-label="목숨"></span>
         </div>
+        <button class="chip coop-room" id="chip-room" type="button" style="display:none" aria-label="방 코드 복사">방 0000</button>
         <div class="hud-pod bomb-pod">
           <span class="pips bomb-pips" id="hud-bombs" aria-label="필살기"></span>
         </div>
       </div>
+      <button class="chip coop-rejoin" id="hud-rejoin" type="button" style="display:none" aria-label="2P 재접속 대기 · 방 코드 복사">2P 재접속 대기 중</button>
     </div>
 
     <div class="bossbar" id="bossbar">
@@ -2473,6 +2484,7 @@ body.perf-low .lb-mist,body.perf-low .lb-grain{display:none}
     <div class="card">
       <h3>일시정지</h3>
       <div class="sub">PAUSED</div>
+      <button class="pause-rejoin" id="pause-rejoin" type="button" style="display:none" aria-label="2P 재접속 대기 · 방 코드 복사"></button>
       <div class="pausetogs">
         <div class="tog" style="cursor:default">
           <span class="ti">배</span>
@@ -2885,7 +2897,8 @@ body.perf-low .lb-mist,body.perf-low .lb-grain{display:none}
       <div class="v4-sub">4자리 방 코드 · 어디서나 연결 (LTE · Wi-Fi)</div>
       <div class="v4-scroll" id="coop-scroll">
         <p class="coop-rules"><b>점수는 공유</b>하고 <b>목숨은 각자</b> 씁니다. 한 명이 전사하면 관전하다가
-          장을 클리어하면 부활하고, 둘 다 전사하면 종료됩니다. 연결이 끊기면 남은 사람이 솔로로 계속합니다.<br>
+          장을 클리어하면 부활하고, 둘 다 전사하면 종료됩니다. 연결이 끊기면 남은 사람이 솔로로 계속하고,
+          <b>같은 방 번호로 다시 들어오면 그 자리에서 2P로 복귀</b>합니다(2분 안).<br>
           <b>같은 Wi-Fi가 아니어도</b> 4자리 방 번호만 알려주면 자동으로 연결됩니다.</p>
         <div class="v4-sect">내 무사 선택</div>
         <div class="coop-chars" id="coop-chars" role="group" aria-label="내 무사 선택"></div>
@@ -2921,6 +2934,7 @@ body.perf-low .lb-mist,body.perf-low .lb-grain{display:none}
                 autocomplete="off" placeholder="0000" aria-label="4자리 방 번호 입력">
             </div>
             <button class="btn verm" id="coop-join" type="button">참여하기</button>
+            <button class="btn ghost coop-rejoin-btn" id="coop-rejoin-btn" type="button" style="display:none">이전 방 재접속</button>
           </div>
         </div>
 
@@ -14932,6 +14946,18 @@ var R3 = function (v) { return Math.round(v * 1000) / 1000; };
 var COOP_TOPIC_PREFIX = 'skyblade/coop/v4/';
 var OFFLINE_MSG = '오프라인/미니앱 환경에서는 2P 온라인 연결이 제한됩니다. 설치형 APK에서 이용해 주세요.';
 var P2P_FALLBACK_MS = 4000;          /* WebRTC가 4초 안에 open 되지 않으면 WSS 중계로 자동 전환 */
+/* ── v4.0.33: 2P 중도 재접속(같은 방 코드로 튕긴 자리 그대로 복귀) ──
+   방장은 게스트가 끊겨도 방 코드·시그널링 채널을 REJOIN_WINDOW_MS 동안 유지하며,
+   게스트는 저장해 둔 직전 방 코드·방장 토큰으로 자동 재접속을 시도한다. */
+var REJOIN_WINDOW_MS = 120000;       /* 방장: 게스트 단절 후 같은 방 코드로 재접속을 받아 주는 대기 시간 */
+var REJOIN_TRY_MS = 15000;           /* 게스트: 자동 재접속 시도 총 시간 */
+var GUEST_SILENT_MS = 6000;          /* 방장: 게스트 입력·신호가 이만큼 없으면 단절로 판단 */
+var HOST_SILENT_MS = 5000;           /* 게스트: 방장 스냅샷이 이만큼 없으면 단절로 판단 */
+var REJOIN_ATTEMPT_MS = 7000;        /* 게스트: 재접속 1회 시도당 연결 대기 */
+var REJOIN_START_DELAY_MS = 0;       /* 게스트: 단절 감지 후 첫 재접속 시도까지 지연(기본 0=즉시 · 검증용 조절) */
+var REJOIN_CONN_WAIT_MS = 1100;      /* 게스트: 연결 후 방장 상태(rejoinState)를 기다리는 시간 */
+var REJOIN_KEY = 'sky_coop_rejoin_v1';
+var REJOIN_TTL_MS = 300000;          /* 게스트 저장 슬롯 유효 시간(5분) */
 var MQTT_BROKERS = [
   { url: 'wss://broker.emqx.io:8084/mqtt', name: 'EMQX' },
   { url: 'wss://broker.hivemq.com:8884/mqtt', name: 'HiveMQ' }
@@ -14966,6 +14992,11 @@ var C = {
   lastSnapAt: 0, snapReqT: 0, dcStateOk: false, _chipDisp: null, _msgErr: null,
   ebGenFloor: 0,            /* 참여자: 이 세대보다 오래된 스냅샷 적탄은 잔류 탄막으로 보고 버린다 */
   _autoJoinT: 0,
+  rejoinOpen: false,        /* v4.0.33 방장: 게스트 재접속 대기 중 */
+  rejoinUntil: 0, rejoinPrev: null,
+  lastGuestRxAt: 0,         /* v4.0.33 방장: 게스트 마지막 신호 시각(무응답 감지) */
+  rj: null,                 /* v4.0.33 게스트: 재접속 시도 세션 */
+  _roomKey: -1,
 };
 window.COOP = C;
 
@@ -15442,7 +15473,7 @@ function wireChannel(dc) {
       if (!C.connected) onConnected();
       else { paintTransport(); }
     };
-    dc.onmessage = function (e) { try { onCtl(JSON.parse(e.data)); } catch (err) { logCoopErr('ctl', err); } };
+    dc.onmessage = function (e) { if (C.role === 'host') C.lastGuestRxAt = Date.now(); /* v4.0.33 게스트 생존 신호 */ try { onCtl(JSON.parse(e.data)); } catch (err) { logCoopErr('ctl', err); } };
     dc.onclose = function () { if (C.dcCtl === dc) p2pLost('closed'); };
     dc.onerror = function () {};
   } else {
@@ -15451,7 +15482,7 @@ function wireChannel(dc) {
     dc.onopen = function () { if (C.dcState === dc) C.dcStateOk = true; };
     dc.onclose = function () { if (C.dcState === dc) { C.dcState = null; C.dcStateOk = false; } };
     dc.onerror = function () { if (C.dcState === dc) { C.dcState = null; C.dcStateOk = false; } };
-    dc.onmessage = function (e) { try { onStateMsg(JSON.parse(e.data)); } catch (err) { logCoopErr('state', err); } };
+    dc.onmessage = function (e) { if (C.role === 'host') C.lastGuestRxAt = Date.now(); /* v4.0.33 게스트 생존 신호 */ try { onStateMsg(JSON.parse(e.data)); } catch (err) { logCoopErr('state', err); } };
   }
 }
 function stopFallbackTimer() { clearTimeout(C.p2pTimer); C.p2pTimer = 0; }
@@ -15508,7 +15539,15 @@ function onConnected() {
   stopFallbackTimer(); stopJoinLoop(); stopHostBeacon();
   clearTimeout(C.waitTimer); C.waitTimer = 0;
   C.transport = C.p2p ? 'p2p' : 'relay';
-  /* 연결되면 방 번호/입력칸은 접고 무사 카드 + 출격 버튼만 보여준다 */
+  C.lastGuestRxAt = Date.now();
+  /* v4.0.33: 중도 재접속 합류 — 방장은 즉시 게임으로 복귀, 게스트는 방장 상태(rejoinState)를 기다린다 */
+  if (C.rejoinOpen && C.role === 'host') { hostRejoinConnected(); return; }
+  if (C.rj && C.rj.active && C.role === 'guest') { guestRejoinConnected(); return; }
+  normalConnectedUi();
+}
+/* 연결되면 방 번호/입력칸은 접고 무사 카드 + 출격 버튼만 보여준다 */
+function normalConnectedUi() {
+  clearRejoinStore();
   var hp = $id('coop-host-panel'), gp = $id('coop-guest-panel');
   if (hp) hp.style.display = 'none';
   if (gp) gp.style.display = 'none';
@@ -15519,6 +15558,222 @@ function onConnected() {
   paintPeer(); paintReady(); paintTransport();
   coopScrollTo($id('coop-ready-panel'), true);
 }
+
+/* ── v4.0.33: 방장 — 게스트 재접속 수락(방장 권위 상태 그대로 복귀) ── */
+function savePrevRemote() {
+  var R = C.remote;
+  if (!R) { C.rejoinPrev = null; return; }
+  C.rejoinPrev = { x: R.x, y: R.y, lives: R.lives, bombs: R.bombs, power: R.power, alive: !!R.alive };
+}
+function openRejoinLink() {
+  if (C.role !== 'host' || !C.code || !C.rejoinOpen) return;
+  openLink(function () { /* 구독(sig·ctl·data)은 openLink의 onOpen에서 이미 완료 */ });
+}
+function hostRejoinConnected() {
+  var pv = C.rejoinPrev;
+  C.rejoinOpen = false; C.rejoinUntil = 0; C.rejoinPrev = null;
+  C.answered = false; C.negotiating = false; C.negGuest = null; C.answeredAt = 0;
+  var R = newRemotePlayer();
+  if (pv) {
+    R.x = R.tx = R.px = clamp(pv.x, 22, VW - 40);
+    R.y = R.ty = R.py = clamp(pv.y, PLAY.top + 22, VH - PLAY.bottom - 22);
+    R.lives = Math.max(1, Math.min(MAX_LIVES, pv.lives | 0));
+    R.bombs = Math.max(0, Math.min(MAX_BOMBS, pv.bombs | 0));
+    R.power = Math.max(1, Math.min(3, pv.power | 0));
+  }
+  R.alive = true; R.down = false; R.reviveT = 0; R.invuln = 2.2; R.fireT = 0; R.subT = 0; R.firing = false;
+  C.remote = R; C.remoteOrbit = []; C.remoteBarrier = 0;
+  /* 입력 시퀀스를 0에서 다시 받기 시작한다(끊기기 전 seq가 남아 새 입력이 무시되는 버그 방지) */
+  C.input = { x: R.x / VW, y: R.y / VH, fire: false, seq: 0 };
+  C.inGame = true; C.dropHandled = false;
+  C.lastGuestRxAt = Date.now(); C.snapT = 0; C.snapKeyN = 0;
+  applyPeerCos(); paintPeer(); paintReady(); paintTransport(); paintHUD(); paintChip();
+  var ov = $id('overlay-coop'); if (ov) ov.classList.remove('on');
+  toast('2P 복귀! ' + peerChar().name + ' 무사 합류', 'jade');
+  Snd.unlock(); Snd.item();
+  /* 현재 진행 지점(장·난이도·상태·게스트 자리·이어하기 횟수)을 보내고 즉시 전체 스냅샷 */
+  sendCtl({ k: 'rejoinState', stage: G.stage, diffId: (G.diff || currentDiff()).id, st: G.st,
+    gx: R3(R.x / VW), gy: R3(R.y / VH), ch: Store.hero, cos: myCos(),
+    continues: G.continues || 0, adBonus: G.adContinueBonus || 0, stageRevives: G.stageRevives || 0 });
+  sendSnapshot(true);
+  if (G.st === 'pause') sendCtl({ k: 'pause', on: true });
+}
+function endHostRejoin(reason) {
+  if (!C.rejoinOpen) return;
+  C.rejoinOpen = false; C.rejoinUntil = 0; C.rejoinPrev = null;
+  C.guestToken = null; C.answered = false; C.negotiating = false; C.negGuest = null; C.answeredAt = 0;
+  C.offerSdp = null; C.answerSdp = null; C.lastOffer = null; C.iceQ = [];
+  stopHostBeacon(); stopJoinLoop(); stopFallbackTimer(); closePeer(true); closeLink();
+  if (!C.inGame && !C.connected) { C.role = null; C.code = null; C.token = null; C.hostToken = null; }
+  C.dropHandled = false;
+  if (reason === 'timeout') toast('2P 재접속 대기 시간이 끝났습니다 · 솔로로 계속합니다', '');
+  else if (reason === 'offline') toast('네트워크가 끊겨 2P 재접속 대기를 종료합니다', 'verm');
+  paintChip();
+}
+
+/* ── v4.0.33: 게스트 — 직전 방 기억 + 같은 방 코드로 자동 재접속 ── */
+function readRejoinStore() {
+  try {
+    var raw = null;
+    try { raw = window.localStorage.getItem(REJOIN_KEY); } catch (e1) { }
+    if (!raw) { try { raw = window.sessionStorage.getItem(REJOIN_KEY); } catch (e2) { } }
+    if (!raw) return null;
+    var o = JSON.parse(raw);
+    if (!o || !/^\d{4}$/.test(String(o.code || '')) || !o.hostToken) return null;
+    if (!o.at || (Date.now() - o.at) > REJOIN_TTL_MS) return null;
+    return o;
+  } catch (e3) { return null; }
+}
+function paintRejoinBtn() {
+  var btn = $id('coop-rejoin-btn'); if (!btn) return;
+  var s = readRejoinStore();
+  if (s && !C.connected && !C.inGame) { btn.style.display = ''; btn.textContent = '이전 방 재접속 (' + s.code + ')'; }
+  else btn.style.display = 'none';
+}
+function saveRejoinStore(code, hostToken) {
+  if (!code || !hostToken) return;
+  var o = { code: String(code), hostToken: String(hostToken), at: Date.now() };
+  try { window.localStorage.setItem(REJOIN_KEY, JSON.stringify(o)); } catch (e1) { }
+  try { window.sessionStorage.setItem(REJOIN_KEY, JSON.stringify(o)); } catch (e2) { }
+  paintRejoinBtn();
+}
+function clearRejoinStore() {
+  try { window.localStorage.removeItem(REJOIN_KEY); } catch (e1) { }
+  try { window.sessionStorage.removeItem(REJOIN_KEY); } catch (e2) { }
+  paintRejoinBtn();
+}
+function cancelGuestRejoin(silent) {
+  var rj = C.rj; if (!rj) return;
+  clearTimeout(rj.attemptT); clearTimeout(rj.waitT);
+  rj.attemptT = 0; rj.waitT = 0; rj.active = false; C.rj = null;
+  if (!silent) { stopJoinLoop(); closePeer(true); closeLink(); C.connected = false; }
+  paintChip();
+}
+function startGuestRejoin(s, ms) {
+  if (!s || !s.code || !s.hostToken) return;
+  if (C.inGame && C.connected) return;
+  cancelGuestRejoin(true);
+  var rj = { active: true, code: s.code, hostToken: s.hostToken, until: Date.now() + (ms || REJOIN_TRY_MS), tries: 0, attemptT: 0, waitT: 0 };
+  C.rj = rj;
+  paintChip();
+  if (REJOIN_START_DELAY_MS > 0) rj.attemptT = setTimeout(function () { if (C.rj === rj && rj.active) guestRejoinAttempt(); }, REJOIN_START_DELAY_MS);
+  else guestRejoinAttempt();
+}
+function guestRejoinAttempt() {
+  var rj = C.rj;
+  if (!rj || !rj.active) return;
+  if (C.connected) return;
+  if (Date.now() > rj.until) { guestRejoinFail(); return; }
+  rj.tries++;
+  clearTimeout(rj.attemptT); clearTimeout(rj.waitT); rj.attemptT = 0; rj.waitT = 0;
+  stopJoinLoop(); closePeer(true); closeLink();
+  C.role = 'guest'; C.code = rj.code; C.token = randHex(8); C.hostToken = rj.hostToken; C.guestToken = null;
+  C.offerGot = false; C.answered = false; C.answeredAt = 0; C.negotiating = false; C.negT = 0; C.negGuest = null;
+  C.offerSdp = null; C.answerSdp = null; C.lastOffer = null; C.iceQ = [];
+  C.p2p = false; C.relayMode = false; C.transport = ''; C.linkOpen = false;
+  C.connected = false; C.dropHandled = false;
+  var myTry = rj.tries;
+  openLink(function () { if (C.rj === rj && rj.active && rj.tries === myTry && !C.connected) startJoinLoop(); });
+  rj.attemptT = setTimeout(function () {
+    if (C.rj !== rj || !rj.active || C.connected) return;
+    if (rj.tries === myTry) guestRejoinAttempt();
+  }, REJOIN_ATTEMPT_MS);
+  paintChip();
+}
+function guestRejoinFail() {
+  var rj = C.rj; if (!rj) return;
+  clearTimeout(rj.attemptT); clearTimeout(rj.waitT); rj.attemptT = 0; rj.waitT = 0;
+  rj.active = false; C.rj = null;
+  stopJoinLoop(); closePeer(true); closeLink();
+  C.connected = false;
+  if (C.role === 'guest' && !C.inGame) { C.role = null; C.code = null; C.token = null; C.hostToken = null; }
+  C.dropHandled = false;
+  setState('연결 안 됨');
+  toast('2P 재접속 시간이 지났습니다 · 솔로로 계속합니다', 'verm');
+  setMsg('이전 방 ' + rj.code + ' 에 다시 연결하지 못했습니다.', '');
+  paintChip();
+}
+function guestRejoinConnected() {
+  var rj = C.rj; if (!rj) return;
+  clearTimeout(rj.attemptT); rj.attemptT = 0;
+  clearTimeout(rj.waitT); rj.waitT = 0;
+  sendCtl({ k: 'hello', ch: Store.hero, cos: myCos(), vw: VW, vh: VH });
+  rj.waitT = setTimeout(function () {
+    if (C.rj !== rj || !rj.active || !C.connected || C.inGame) return;
+    /* 방장이 rejoinState를 보내지 않았다 = 게임 중이 아니라 로비에서 대기 중 → 일반 연결 UI로 */
+    rj.active = false; C.rj = null;
+    C.dropHandled = false;
+    clearRejoinStore();
+    normalConnectedUi();
+  }, REJOIN_CONN_WAIT_MS);
+}
+function guestRejoinBegin(m) {
+  if (C.role !== 'guest' || !C.connected) return;
+  var rj = C.rj;
+  if (rj) { clearTimeout(rj.attemptT); clearTimeout(rj.waitT); rj.attemptT = 0; rj.waitT = 0; rj.active = false; C.rj = null; }
+  clearRejoinStore();
+  C.dropHandled = false;
+  C.peerCharId = m.ch || C.peerCharId; C.peerCos = m.cos || C.peerCos;
+  if (m.continues != null) G.continues = m.continues;
+  if (m.adBonus != null) G.adContinueBonus = m.adBonus;
+  if (m.stageRevives != null) G.stageRevives = m.stageRevives;
+  beginCoopGame({ stage: (m.stage | 0), diffId: m.diffId, rejoin: true });
+  var P = G.p;
+  if (P && isFinite(m.gx) && isFinite(m.gy)) {
+    P.x = P.px = clamp(m.gx * VW, 22, VW - 40);
+    P.y = P.py = clamp(m.gy * VH, PLAY.top + 22, VH - PLAY.bottom - 22);
+    P.invuln = 2.2;
+  }
+  C.lastSnapAt = (typeof performance !== 'undefined' ? performance.now() : Date.now()) + 2500;
+  /* 솔로로 이어하던 중의 일시정지·결과 오버레이가 남아 있지 않게 정리 */
+  var ovs = document.querySelectorAll('#overlay-result.on, #overlay-pause.on, #overlay-coop.on');
+  for (var oi = 0; oi < ovs.length; oi++) ovs[oi].classList.remove('on');
+  if (m.st === 'pause') applyPause(true);
+  toast('2P 복귀! ' + peerChar().name + ' 무사와 다시 함께합니다', 'jade');
+  Snd.unlock(); Snd.item();
+  paintHUD();
+}
+function manualRejoin() {
+  var s = readRejoinStore();
+  if (!s) { paintRejoinBtn(); return; }
+  if (C.connected || C.inGame) return;
+  if (randomPending) { resolvePendingRandom(); paintChars(); }
+  if (C.rj) cancelGuestRejoin(false); else teardownTransport();
+  C.role = 'guest'; C.code = s.code; C.token = randHex(8); C.hostToken = s.hostToken; C.guestToken = null;
+  C.peerCharId = null; C.peerCos = null; C.connected = false; C.dropHandled = false; C.inGame = false;
+  $id('coop-role-host').classList.remove('on');
+  $id('coop-role-guest').classList.add('on');
+  $id('coop-host-panel').style.display = 'none';
+  $id('coop-guest-panel').style.display = '';
+  $id('coop-ready-panel').style.display = 'none';
+  paintPeer(); paintReady(); paintTransport();
+  setState('재접속 중…');
+  setMsg('이전 방 ' + s.code + ' 에 다시 연결하는 중입니다…', true);
+  startGuestRejoin(s, REJOIN_TRY_MS);
+}
+/* v4.0.33: 재접속 감시 — 0.5초 간격(프레임 루프 밖)으로만 확인한다. */
+function coopWatch() {
+  var now = Date.now();
+  if (C.inGame && C.connected && C.role === 'host' && (G.st === 'play' || G.st === 'pause') && C.lastGuestRxAt) {
+    if (now - C.lastGuestRxAt > GUEST_SILENT_MS) onDrop('guest-silent');
+  }
+  /* 일시정지 중에는 게스트가 입력을 안 보내므로 생존 신호(ping)를 1초 간격으로 보내 방장이 무응답을 구분하게 한다 */
+  if (C.inGame && C.connected && C.role === 'guest' && G.st !== 'play') {
+    if (now - (C._pingAt || 0) >= 900) { C._pingAt = now; sendCtl({ k: 'ping' }); }
+  }
+  if (C.rejoinOpen) {
+    if (C.role !== 'host' || !C.code) { endHostRejoin('reset'); return; }
+    if (G.st !== 'play' && G.st !== 'pause' && G.st !== 'clear') { endHostRejoin('ended'); return; }
+    if (now > C.rejoinUntil) { endHostRejoin('timeout'); return; }
+    if (!C.connected && C.answered && (now - (C.answeredAt || 0) > 8000)) {
+      /* 연결 도중 끊긴 재접속 시도 정리 — 다음 join 신호를 다시 받는다 */
+      C.answered = false; C.negotiating = false; C.negGuest = null; C.guestToken = null; C.answeredAt = 0;
+      C.offerSdp = null; C.answerSdp = null; C.lastOffer = null; C.iceQ = [];
+      closePeer(true);
+    }
+  }
+}
+setInterval(function () { try { coopWatch(); } catch (e) { } }, 500);
 function closePeer(silent) {
   stopFallbackTimer();
   clearTimeout(C.discTimer); C.discTimer = 0;
@@ -15656,7 +15911,11 @@ function hostHandleAnswer(m) {
   if (C.guestToken && m.f !== C.guestToken) return;
   if (C.answered) return;
   C.answered = true; C.answeredAt = Date.now(); C.negotiating = false;
-  if (!C.pc || m.sdp == null || m.nop2p) { startFallbackTimer(); return; }
+  if (!C.pc || m.sdp == null || m.nop2p) {
+    /* v4.0.33: P2P 없음이 확정된 경우(nop2p)에는 4초를 기다리지 않고 바로 중계로 연결 */
+    if (C.link && C.link.open) engageRelay(m.f); else startFallbackTimer();
+    return;
+  }
   var pc = C.pc;
   pc.setRemoteDescription({ type: 'answer', sdp: m.sdp })
     .then(function () { if (pc === C.pc) flushIce(); startFallbackTimer(); })
@@ -15675,7 +15934,8 @@ function guestHandleOffer(m) {
   if (m.nop2p || m.sdp == null || typeof RTCPeerConnection !== 'function') {
     ans.sdp = null; ans.nop2p = 1;
     C.link.publish(coopTopic('sig'), JSON.stringify(ans));
-    startFallbackTimer();
+    /* v4.0.33: P2P 없음이 확정된 경우(nop2p)에는 4초를 기다리지 않고 바로 중계로 연결 */
+    if (C.link && C.link.open) engageRelay(m.f); else startFallbackTimer();
     return;
   }
   if (C.pc && C.lastOffer === m.sdp && C.answerSdp) {
@@ -15711,7 +15971,10 @@ function onSig(m) {
     if (m.t === 'join') {
       if (!C.code) return;
       if (C.connected || C.answered) return;
-      if (C.guestToken && C.guestToken !== m.f) return;   /* 먼저 입장한 참여자 우선 */
+      if (C.guestToken && C.guestToken !== m.f) {
+        /* v4.0.33: 재접속 대기 중에는 새 시도 토큰으로 교체 허용(이전 시도가 끊기거나 협상이 오래된 경우) */
+        if (!(C.rejoinOpen && !C.answered && !(C.negotiating && C.negGuest === C.guestToken && Date.now() - C.negT < 2000))) return;
+      }
       C.guestToken = m.f;
       peerInfoFromSignal(m);
       hostMakeOffer(m.f);
@@ -15746,11 +16009,14 @@ function onLinkMsg(topic, payload) {
   if (m.f === C.token) return;                       /* 내가 보낸 메시지 에코 무시 */
   var expect = C.role === 'host' ? C.guestToken : C.hostToken;
   if (!expect || m.f !== expect) return;
+  if (C.role === 'host') C.lastGuestRxAt = Date.now();   /* v4.0.33: 게스트 생존 신호(무응답 감지용) */
   if (topic === base + '/ctl') {
-    if (!C.connected) engageRelay(m.f);
+    if (C.role === 'guest' && !C.offerGot && !C.connected) return;   /* v4.0.33: 재접속 시도 중 방장 offer 전에 도착한 지연 패킷을 연결로 오인하지 않는다 */
+    if (!C.connected && (C.role === 'host' || C.offerGot)) engageRelay(m.f);
     if (m.d) { try { onCtl(m.d); } catch (err) { logCoopErr('relay-ctl', err); } }
   } else if (topic === base + '/data') {
-    if (!C.connected) engageRelay(m.f);
+    if (C.role === 'guest' && !C.offerGot && !C.connected) return;
+    if (!C.connected && (C.role === 'host' || C.offerGot)) engageRelay(m.f);
     if (m.d) { try { onStateMsg(m.d); } catch (err) { logCoopErr('relay-state', err); } }
   }
 }
@@ -15776,7 +16042,7 @@ function hostCreateRoom() {
   setHostHint('네트워크에 연결하는 중입니다…');
   var myCode = C.code;
   var online = function () {
-    if (C.role !== 'host' || C.code !== myCode || C.connected) return;
+    if (C.role !== 'host' || C.code !== myCode || C.connected || C.rejoinOpen) return;
     setState('상대 대기 중');
     setHostHint('친구가 이 번호를 입력하면 자동 연결됩니다');
     setMsg('방 번호 ' + C.code + ' · 친구에게 알려주세요.', true);
@@ -15832,10 +16098,13 @@ function pickRole(role) {
   paintPeer(); paintReady(); paintTransport();
   coopScrollTo($id('coop-guest-panel'));
   var inp = $id('coop-code-in');
-  if (inp) { try { inp.value = ''; inp.focus(); } catch (e) {} }
+  if (inp) { var svR = readRejoinStore(); try { inp.value = svR ? svR.code : ''; inp.focus(); } catch (e) {} }   /* v4.0.33: 직전 방 코드 자동 채움 */
+  paintRejoinBtn();
 }
 function resetCoop(msg) {
   var wasInGame = C.inGame;
+  if (C.rejoinOpen) endHostRejoin('reset');
+  if (C.rj) cancelGuestRejoin(true);
   teardownTransport();
   C.connected = false; C.inGame = false; C.role = null; C.code = null; C.token = null;
   C.peerCharId = null; C.peerCos = null; C.remote = null;
@@ -15864,18 +16133,39 @@ function onDrop(why) {
   }
   C.dropHandled = true;
   var wasInGame = C.inGame;
+  var myRole = C.role, myCode = C.code, myHostTok = C.hostToken;
   C.connected = false;
   closePeer(true);
   stopHostBeacon(); stopJoinLoop(); stopFallbackTimer();
   clearTimeout(C.waitTimer); C.waitTimer = 0;
-  closeLink();
   C.inGame = false;
   if (typeof STORY_UI !== 'undefined' && STORY_UI.open) storyClose(true, true);
+  var midRun = !!(wasInGame && (G.st === 'play' || G.st === 'pause' || G.st === 'clear'));
+  /* v4.0.33: 중도 재접속 슬롯 — 의도적 종료(bye)가 아닌 단절이면 방을 살려 둔다 */
+  var keep = !!(midRun && why !== 'bye' && myCode);
+  if (myRole === 'host' && keep) {
+    /* 방장: 같은 방 코드로 재접속을 REJOIN_WINDOW_MS 동안 받아 준다(게임은 솔로로 계속) */
+    savePrevRemote();
+    C.rejoinOpen = true; C.rejoinUntil = Date.now() + REJOIN_WINDOW_MS;
+    C.guestToken = null; C.answered = false; C.negotiating = false; C.negGuest = null; C.answeredAt = 0;
+    C.offerSdp = null; C.answerSdp = null; C.lastOffer = null; C.iceQ = [];
+    C.dropHandled = false;                 /* 재접속 대기 중 새 join 신호를 받기 위해 */
+  } else {
+    closeLink();
+  }
+  if (myRole === 'guest' && keep && myHostTok) saveRejoinStore(myCode, myHostTok);
   setState('연결 끊김', 'err');
-  if (wasInGame && (G.st === 'play' || G.st === 'pause' || G.st === 'clear')) {
+  if (midRun) {
     soloContinue();
     toast('연결이 끊겼습니다 · 솔로로 계속합니다', 'verm');
     banner('솔로 계속', 'CONNECTION LOST', 'warn');
+    if (myRole === 'host' && C.rejoinOpen) {
+      toast('2P 재접속 대기 중 · 방 ' + myCode, 'jade');
+      if (!(C.link && !C.link.dead)) openRejoinLink();   /* 링크가 죽었으면 새로 열고, 살아 있으면 자동 재연결에 맡긴다 */
+    } else if (myRole === 'guest' && keep) {
+      var sv = readRejoinStore();
+      if (sv) { toast('같은 방으로 재접속 시도 중…', ''); startGuestRejoin(sv, REJOIN_TRY_MS); }
+    }
   } else if (wasInGame && G.st === 'result') {
     /* 방장이 카운트다운 만료로 로비에 갔거나 연결이 끊긴 경우 — 결과 화면에 남지 않는다 */
     toast('2P 연결이 끊겼습니다 · 로비로 돌아갑니다', 'verm');
@@ -15884,6 +16174,7 @@ function onDrop(why) {
     toast('2P 연결이 끊겼습니다', 'verm');
     setMsg('연결이 끊겼습니다. 처음부터 다시 연결해 주세요.');
   }
+  if (why === 'bye') clearRejoinStore();   /* v4.0.33: 상대가 협동을 끝고 나갈 때는 재접속 슬롯을 지운다 */
   C.remote = null; C.remoteOrbit = []; C.remoteBarrier = 0;
   paintPeer(); paintReady(); paintTransport(); paintChip(); paintHUD();
 }
@@ -15975,7 +16266,7 @@ function beginCoopGame(params) {
   } else if (C.connected) {
     sendSnapshot();   /* 방장: 출격 즉시 첫 스냅샷 전송 */
   }
-  banner('2P 협동 출격', 'CO-OP · 점수 공유 · 목숨 개별', '');
+  banner(params.rejoin ? '2P 복귀' : '2P 협동 출격', params.rejoin ? 'CO-OP · 다시 합류' : 'CO-OP · 점수 공유 · 목숨 개별', '');
   paintHUD();
 }
 function hostStart() {
@@ -16645,6 +16936,7 @@ C.guestUpdate = function (dt) {
   /* 스냅샷 워치독 — 0.8초 넘게 새 상태가 없으면 신뢰 채널(ctl)로 즉시 재전송 요청.
      state 채널이 닫혔거나 패킷이 막히는 기기에서도 캐릭터·몬스터가 다시 나타난다. */
   var nowMs = (typeof performance !== 'undefined' ? performance.now() : Date.now());
+  if (nowMs - (C.lastSnapAt || 0) > HOST_SILENT_MS) { onDrop('host-silent'); return; }   /* v4.0.33: 방장 무응답 → 단절 처리 후 같은 방으로 재접속 시도 */
   if (nowMs - (C.lastSnapAt || 0) > 800 && nowMs - (C.snapReqT || 0) > 400) { C.snapReqT = nowMs; sendCtl({ k: 'snapReq' }); }
   /* 입력 전송 ~20Hz */
   C.inputT -= dt;
@@ -16755,22 +17047,58 @@ C.drawRemote = function () {
   ctx.fillStyle = '#c8f4ff';
   ctx.fillText(label, R.x, R.y - 35);
 };
-var _chipEl = null;
+var _chipEl = null, _roomEl = null, _rejoinEl = null, _pauseRjEl = null;
 function paintChip() {
   if (!_chipEl) _chipEl = $id('chip-coop');
   var el = _chipEl;
-  if (!el) return;
-  if (!C.inGame || !C.remote) {
-    if (C._chipDisp !== false) { C._chipDisp = false; el.style.display = 'none'; }
-    return;
+  if (el) {
+    if (!C.inGame || !C.remote) {
+      if (C._chipDisp !== false) { C._chipDisp = false; el.style.display = 'none'; }
+    } else {
+      if (C._chipDisp !== true) { C._chipDisp = true; el.style.display = ''; }
+      var ch = peerChar();
+      var txt = (C.role === 'host' ? '2P ' : '1P ') + ch.name + ' ' +
+        (C.remote.alive ? '♥'.repeat(Math.max(0, C.remote.lives)) : (C.remote.down ? 'DOWN · 부활 대기' : '전투 불능'));
+      if (C._chipTxt !== txt) { C._chipTxt = txt; el.textContent = txt; }
+    }
   }
-  if (C._chipDisp !== true) { C._chipDisp = true; el.style.display = ''; }
-  var ch = peerChar();
-  var txt = (C.role === 'host' ? '2P ' : '1P ') + ch.name + ' ' +
-    (C.remote.alive ? '♥'.repeat(Math.max(0, C.remote.lives)) : (C.remote.down ? 'DOWN · 부활 대기' : '전투 불능'));
-  if (C._chipTxt !== txt) { C._chipTxt = txt; el.textContent = txt; }
+  /* v4.0.33: 2P 방 코드 상시 표시("방 1234" · 탭 복사) + 게스트 단절 시 재접속 대기 배지.
+     매 프레임 호출되므로 숫자 키로 바뀜 때만 문자열·DOM을 쓴다(프레임당 할당 0). */
+  var mode = 0;   /* 0=숨김 1=2P 전투 중 2=방장 재접속 대기 3=게스트 재접속 시도 */
+  if (C.code && C.rejoinOpen) mode = 2;
+  else if (C.code && C.inGame && (C.role === 'host' || C.role === 'guest')) mode = 1;
+  else if (C.code && C.rj && C.rj.active) mode = 3;
+  var key = (C.code ? (+C.code || 0) : 0) * 16 + mode;
+  if (key !== C._roomKey) {
+    C._roomKey = key;
+    if (!_roomEl) _roomEl = $id('chip-room');
+    if (!_rejoinEl) _rejoinEl = $id('hud-rejoin');
+    if (!_pauseRjEl) _pauseRjEl = $id('pause-rejoin');
+    if (_roomEl) {
+      if (mode === 1) { _roomEl.style.display = ''; _roomEl.classList.remove('warn'); _roomEl.textContent = '방 ' + C.code; }
+      else if (mode === 3) { _roomEl.style.display = ''; _roomEl.classList.add('warn'); _roomEl.textContent = '방 ' + C.code + ' · 재접속 중'; }
+      else _roomEl.style.display = 'none';
+    }
+    if (_rejoinEl) {
+      if (mode === 2) { _rejoinEl.style.display = ''; _rejoinEl.textContent = '2P 재접속 대기 중 · 방 ' + C.code; }
+      else _rejoinEl.style.display = 'none';
+    }
+    if (_pauseRjEl) {
+      /* 일시정지 중 게스트가 끊기면 정지 오버레이 안에서도 재접속 대기·방 코드를 바로 보여 준다 */
+      if (mode === 2) { _pauseRjEl.style.display = ''; _pauseRjEl.textContent = '2P 재접속 대기 중 · 방 ' + C.code; }
+      else _pauseRjEl.style.display = 'none';
+    }
+  }
 }
 C.paintChip = paintChip;
+function copyHudCode() {   /* v4.0.33: HUD 방 코드 칩 탭 → 복사 + 토스트 */
+  if (!C.code) return;
+  var code = C.code;
+  var done = function () { toast('방 번호 ' + code + ' 복사됨', 'jade'); };
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(code).then(done, function () { fallbackCopy(code); done(); });
+  } else { fallbackCopy(code); done(); }
+}
 
 /* ── 메시지 처리 ── */
 function onStateMsg(m) {
@@ -16805,6 +17133,8 @@ function onCtl(m) {
     case 'snapReq':
       if (C.role === 'host' && C.inGame) sendSnapshot(true);   /* 게스트가 상태를 못 받고 있음 → 신뢰 채널로 즉시 재전송 */
       break;
+    case 'ping':   /* v4.0.33: 게스트 생존 신호(일시정지 중) — 수신 시각은 전송 계층에서 이미 갱신된다 */
+      break;
     case 'hello':
     case 'char':
       C.peerCharId = m.ch; C.peerCos = m.cos || null;
@@ -16816,6 +17146,9 @@ function onCtl(m) {
       C.peerCharId = m.ch; C.peerCos = m.cos || C.peerCos;
       beginCoopGame({ stage: m.stage, diffId: m.diffId });
       toast('방장이 출격했습니다 · 협동 시작', 'jade');
+      break;
+    case 'rejoinState':   /* v4.0.33: 방장이 보낸 현재 진행 지점으로 게스트 미러 복귀 */
+      if (C.role === 'guest' && C.connected) guestRejoinBegin(m);
       break;
     case 'stage':
       if (C.role !== 'guest' || !C.inGame) break;
@@ -17118,7 +17451,7 @@ C.onResult = function (win) {
 };
 C.onToLobby = function () {
   if (C.connected) sendCtl({ k: 'bye' });
-  if (C.inGame || C.connected) {
+  if (C.inGame || C.connected || C.rejoinOpen || C.rj || C.role || C.code) {
     C.dropHandled = true;
     resetCoop('');
   }
@@ -17177,7 +17510,7 @@ onCtl = function (m) {
 
 /* ── UI 배선 ── */
 function openCoop() {
-  paintChars(); paintPeer(); paintReady(); paintTransport();
+  paintChars(); paintPeer(); paintReady(); paintTransport(); paintRejoinBtn();
   if (!C.connected && !C.role) setMsg('방 만들기(방장) 또는 방 참여하기(친구)를 선택하세요. 어디서나 4자리 번호로 연결됩니다.', true);
   $id('overlay-coop').classList.add('on');
   Snd.unlock(); Snd.ui();
@@ -17210,14 +17543,24 @@ function wireUi() {
     });
   }
   $id('coop-start').addEventListener('click', hostStart);
+  var rjb = $id('coop-rejoin-btn');
+  if (rjb) rjb.addEventListener('click', function () { Snd.unlock(); Snd.ui(); manualRejoin(); });
+  var hrc = $id('chip-room');
+  if (hrc) hrc.addEventListener('click', function () { copyHudCode(); });
+  var hrj = $id('hud-rejoin');
+  if (hrj) hrj.addEventListener('click', function () { copyHudCode(); });
+  var prj = $id('pause-rejoin');
+  if (prj) prj.addEventListener('click', function () { copyHudCode(); });
   $id('coop-reset').addEventListener('click', function () {
     if (C.connected) sendCtl({ k: 'bye' });
+    clearRejoinStore();   /* v4.0.33: 사용자가 직접 초기화하면 재접속 슬롯도 지운다 */
     C.dropHandled = true;
     resetCoop('처음부터 다시 연결해 주세요.');
     Snd.ui();
   });
   $id('coop-disconnect').addEventListener('click', function () {
     if (C.connected) sendCtl({ k: 'bye' });
+    clearRejoinStore();
     C.dropHandled = true;
     resetCoop('연결을 끊었습니다.');
     toast('2P 연결을 끊었습니다', '');
@@ -17232,11 +17575,30 @@ C._test = {
   hostCreateRoom: hostCreateRoom, guestJoin: guestJoin, pickRole: pickRole,
   hostStart: hostStart, openCoop: openCoop, resetCoop: resetCoop,
   genRoomCode: genRoomCode,
+  /* v4.0.33 재접속 테스트 훅 */
+  manualRejoin: manualRejoin, guestRejoinAttempt: guestRejoinAttempt,
+  savedRejoin: readRejoinStore, clearRejoinStore: clearRejoinStore,
+  endHostRejoin: endHostRejoin, copyHudCode: copyHudCode,
+  tune: function (o) {
+    if (o) {
+      if (o.window != null) REJOIN_WINDOW_MS = o.window;
+      if (o.tryMs != null) REJOIN_TRY_MS = o.tryMs;
+      if (o.guestSilent != null) GUEST_SILENT_MS = o.guestSilent;
+      if (o.hostSilent != null) HOST_SILENT_MS = o.hostSilent;
+      if (o.attemptMs != null) REJOIN_ATTEMPT_MS = o.attemptMs;
+      if (o.connWaitMs != null) REJOIN_CONN_WAIT_MS = o.connWaitMs;
+      if (o.startDelay != null) REJOIN_START_DELAY_MS = o.startDelay;
+    }
+    return { window: REJOIN_WINDOW_MS, tryMs: REJOIN_TRY_MS, guestSilent: GUEST_SILENT_MS, hostSilent: HOST_SILENT_MS, attemptMs: REJOIN_ATTEMPT_MS, connWaitMs: REJOIN_CONN_WAIT_MS, startDelay: REJOIN_START_DELAY_MS, ttl: REJOIN_TTL_MS };
+  },
   state: function () {
     return { role: C.role, code: C.code, token: C.token, guestToken: C.guestToken, hostToken: C.hostToken,
       connected: C.connected, p2p: C.p2p, relay: C.relayMode, transport: C.transport, linkOpen: C.linkOpen,
       broker: C.link ? C.link.url : '', linkSent: C.link ? C.link.sent : 0, linkRecv: C.link ? C.link.recv : 0,
-      inGame: C.inGame, gst: (typeof G !== 'undefined' && G) ? G.st : null, peerChar: C.peerCharId };
+      inGame: C.inGame, gst: (typeof G !== 'undefined' && G) ? G.st : null, peerChar: C.peerCharId,
+      rjOpen: C.rejoinOpen, rjUntil: C.rejoinUntil, rjActive: !!(C.rj && C.rj.active), rjTries: C.rj ? C.rj.tries : 0,
+      lastGuestRxAt: C.lastGuestRxAt, dropHandled: C.dropHandled, hasSaved: !!readRejoinStore(),
+      rejoinPrev: C.rejoinPrev ? { x: +C.rejoinPrev.x.toFixed(1), y: +C.rejoinPrev.y.toFixed(1), lives: C.rejoinPrev.lives, bombs: C.rejoinPrev.bombs, power: C.rejoinPrev.power } : null };
   },
   joinWith: function (code) { var inp = $id('coop-code-in'); if (inp) inp.value = String(code || '').slice(0, 4); guestJoin(); },
 };
